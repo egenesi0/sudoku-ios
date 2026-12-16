@@ -47,6 +47,10 @@ scripts/update-vectors.sh            # needs git and Node.js
 swift test                           # fix the Swift port until it passes
 ```
 
+## Design
+
+The target design is in [`docs/mockups/redesign`](docs/mockups/redesign) (moved from sudoku-mobile): Syne titles and digits, a mistakes chip, accent switches and a floating glass tab bar.
+
 ## Development
 
 No Mac needed for the engine: install the [Swift toolchain](https://www.swift.org/install/linux/) (6.2 or later) and run
