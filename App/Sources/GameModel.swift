@@ -41,6 +41,8 @@ final class GameModel {
     var isSolved: Bool { values == solution }
     var isLost: Bool { mistakes >= Self.maxMistakes }
     var isOver: Bool { isSolved || isLost }
+    /// The player has filled in something and the game isn't over: starting another loses it.
+    var isInProgress: Bool { !isOver && values != puzzle }
 
     func isGiven(_ i: Int) -> Bool { puzzle[i] != 0 }
     func isWrong(_ i: Int) -> Bool { values[i] != 0 && values[i] != solution[i] }

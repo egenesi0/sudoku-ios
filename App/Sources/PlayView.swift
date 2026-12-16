@@ -11,10 +11,11 @@ struct PlayView: View {
     var subtitle: String?
     var game: GameModel
     var onNewGame: ((Level) -> Void)?
+    @State private var pendingLevel: Level?
 
     var body: some View {
         VStack(spacing: 20) {
-            StatusRow(game: game)
+            StatusRow(game: game, onNewGame: onNewGame)
             BoardView(game: game)
             NumberPad(game: game)
         }
@@ -28,13 +29,25 @@ struct PlayView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         ForEach(Level.allCases, id: \.self) { level in
-                            Button(level.title) { onNewGame(level) }
+                            Button(level.title) {
+                                if game.isInProgress { pendingLevel = level } else { onNewGame(level) }
+                            }
                         }
                     } label: {
                         Label("New game", systemImage: "plus")
                     }
                 }
             }
+        }
+        .confirmationDialog(
+            "Start a new \(pendingLevel?.title ?? "") game?",
+            isPresented: Binding(get: { pendingLevel != nil }, set: { if !$0 { pendingLevel = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingLevel
+        ) { level in
+            Button("New game", role: .destructive) { onNewGame?(level) }
+        } message: { _ in
+            Text("Your current game will be lost.")
         }
         .sensoryFeedback(.success, trigger: game.isSolved) { _, solved in solved }
         .sensoryFeedback(.error, trigger: game.mistakes)
@@ -43,6 +56,7 @@ struct PlayView: View {
 
 private struct StatusRow: View {
     var game: GameModel
+    var onNewGame: ((Level) -> Void)?
 
     var body: some View {
         HStack {
@@ -55,6 +69,11 @@ private struct StatusRow: View {
             } else if game.isLost {
                 Label("Game over", systemImage: "xmark.octagon.fill")
                     .foregroundStyle(.red)
+                if let onNewGame {
+                    Button("Try again") { onNewGame(game.level) }
+                        .buttonStyle(.glassProminent)
+                        .controlSize(.small)
+                }
             } else {
                 Label("\(game.mistakes)/\(GameModel.maxMistakes)", systemImage: "exclamationmark.triangle")
                     .foregroundStyle(game.mistakes > 0 ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
