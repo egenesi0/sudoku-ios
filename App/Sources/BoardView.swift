@@ -1,10 +1,11 @@
 import SwiftUI
 import SudokuEngine
+import SudokuGame
 
-/// The 9×9 board: tap a cell to select it. Highlights its row, column and box, and the
-/// cells with the same number; wrong numbers are red.
+/// The 9×9 board. Tap a cell to select it. Highlights the selected cell's row, column and box,
+/// cells with the same number, clashing numbers and, during a hint, its explanation in gold.
 struct BoardView: View {
-    var game: GameModel
+    var session: PlaySession
 
     var body: some View {
         GeometryReader { geo in
@@ -12,26 +13,49 @@ struct BoardView: View {
             let cell = side / 9
             ZStack(alignment: .topLeading) {
                 ForEach(0..<81, id: \.self) { i in
-                    CellView(game: game, index: i, size: cell)
+                    CellView(session: session, index: i, size: cell)
                         .frame(width: cell, height: cell)
                         .offset(x: CGFloat(colOf[i]) * cell, y: CGFloat(rowOf[i]) * cell)
-                        .onTapGesture { game.selected = i }
+                        .onTapGesture { session.tap(i) }
                 }
                 GridLines()
                     .allowsHitTesting(false)
+                if let sel = session.selected {
+                    RoundedRectangle(cornerRadius: 7)
+                        .stroke(Color.accentColor, lineWidth: 2.5)
+                        .frame(width: cell - 4, height: cell - 4)
+                        .offset(x: CGFloat(colOf[sel]) * cell + 2, y: CGFloat(rowOf[sel]) * cell + 2)
+                        .allowsHitTesting(false)
+                        .animation(.snappy(duration: 0.15), value: sel)
+                }
+                if let f = session.floatingScore {
+                    FloatingScore(points: f.points)
+                        .id(f.id)
+                        .frame(width: cell, height: cell)
+                        .offset(x: CGFloat(colOf[f.cell]) * cell, y: CGFloat(rowOf[f.cell]) * cell)
+                        .allowsHitTesting(false)
+                }
             }
             .frame(width: side, height: side)
-            .clipShape(.rect(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(.primary.opacity(0.6), lineWidth: 2))
+            .background(Color.card)
+            .clipShape(.rect(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.line, lineWidth: 1.5))
+            .blur(radius: session.game.paused ? 14 : 0)
         }
         .aspectRatio(1, contentMode: .fit)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Board")
     }
 }
 
 private struct CellView: View {
-    var game: GameModel
+    var session: PlaySession
     var index: Int
     var size: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var scale: CGFloat = 1
+
+    private var game: Game { session.game }
 
     var body: some View {
         let v = game.values[index]
@@ -39,39 +63,127 @@ private struct CellView: View {
             Rectangle().fill(background)
             if v != 0 {
                 Text("\(v)")
-                    .font(.system(size: size * 0.56, weight: game.isGiven(index) ? .semibold : .regular, design: .rounded))
+                    .font(.syneFixed(game.isGiven(index) ? .bold : .semiBold, size: size * 0.5))
                     .foregroundStyle(foreground)
+            } else if notes != 0 {
+                NotesView(mask: notes, size: size, highlight: highlightDigit, struck: struckNotes)
             }
         }
+        .scaleEffect(scale)
         .contentShape(.rect)
+        .onChange(of: session.pulse.id) { _, _ in
+            guard !reduceMotion, session.pulse.cells.contains(index) else { return }
+            let up: CGFloat = session.pulse.kind == .wrong ? 0.9 : 1.12
+            withAnimation(.snappy(duration: 0.12)) { scale = up } completion: {
+                withAnimation(.spring(duration: 0.3, bounce: 0.5)) { scale = 1 }
+            }
+        }
         .accessibilityElement()
         .accessibilityLabel("Row \(rowOf[index] + 1), column \(colOf[index] + 1)")
         .accessibilityValue(accessibilityValue)
-        .accessibilityAddTraits(game.selected == index ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(session.selected == index ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { session.tap(index) }
+    }
+
+    /// While a hint is explained, the target shows the candidates the solver had.
+    private var notes: Int {
+        if let h = session.hint, h.cell == index, h.kind != .wrong, h.kind != .notes, !h.marks.isEmpty {
+            return h.marks[index]
+        }
+        return game.notes[index]
+    }
+
+    private var struckNotes: Int {
+        guard let h = session.hint, h.cell == index, h.kind == .naked || h.kind == .advanced else { return 0 }
+        return notes & ~bit(h.digit)
+    }
+
+    private var highlightDigit: Int {
+        session.lockedDigit != 0 ? session.lockedDigit : session.selected.map { game.values[$0] } ?? 0
     }
 
     private var accessibilityValue: String {
         let v = game.values[index]
-        if v == 0 { return "empty" }
+        if v == 0 { return game.notes[index] == 0 ? "empty" : "notes \((1...9).filter { game.hasNote(index, $0) }.map(String.init).joined(separator: " "))" }
         if game.isGiven(index) { return "\(v), given" }
-        return game.isWrong(index) ? "\(v), wrong" : "\(v)"
+        return game.isWrong(index) && session.settings.autoCheck ? "\(v), wrong" : "\(v)"
     }
 
-    private var background: AnyShapeStyle {
-        guard let s = game.selected else { return AnyShapeStyle(.clear) }
-        if s == index { return AnyShapeStyle(.tint.opacity(0.4)) }
+    private var isHintBlocker: Bool { session.hint?.blockers.contains(index) ?? false }
+    private var isHintRegion: Bool { session.hint?.region.contains(index) ?? false }
+
+    private var background: Color {
+        let s = session.settings
+        if let h = session.hint, h.cell == index { return .goldSoft }
+        if isHintBlocker { return .goldSoft.opacity(0.7) }
+        if isHintRegion { return .primary.opacity(0.04) }
         let v = game.values[index]
-        if v != 0 && v == game.values[s] { return AnyShapeStyle(.tint.opacity(0.2)) }
-        if rowOf[s] == rowOf[index] || colOf[s] == colOf[index] || boxOf[s] == boxOf[index] {
-            return AnyShapeStyle(.primary.opacity(0.1))
+        let digit = highlightDigit
+        if digit != 0 && v == digit && (s.highlightSame || session.lockedDigit != 0) { return .accentSoft }
+        if let sel = session.selected, s.highlightArea, sel != index,
+           rowOf[sel] == rowOf[index] || colOf[sel] == colOf[index] || boxOf[sel] == boxOf[index] {
+            return .primary.opacity(0.05)
         }
-        return AnyShapeStyle(.clear)
+        if session.selected == index { return .accentSoft.opacity(0.6) }
+        return .clear
     }
 
-    private var foreground: AnyShapeStyle {
-        if game.isGiven(index) { return AnyShapeStyle(.primary) }
-        if game.isWrong(index) { return AnyShapeStyle(.red) }
-        return AnyShapeStyle(.tint)
+    private var isClash: Bool {
+        let v = game.values[index]
+        guard v != 0, session.settings.highlightDup else { return false }
+        return peers[index].contains { game.values[$0] == v }
+    }
+
+    private var foreground: Color {
+        if isHintBlocker { return .gold }
+        if session.settings.autoCheck && game.isWrong(index) { return .danger }
+        if isClash && !game.isGiven(index) { return .danger }
+        if game.isGiven(index) { return .primary }
+        return .accentColor
+    }
+}
+
+/// Pencil marks in a 3×3 grid. During a hint the ruled-out ones are struck through.
+private struct NotesView: View {
+    var mask: Int
+    var size: CGFloat
+    var highlight: Int
+    var struck: Int
+
+    var body: some View {
+        Grid(horizontalSpacing: 0, verticalSpacing: 0) {
+            ForEach(0..<3, id: \.self) { r in
+                GridRow {
+                    ForEach(1...3, id: \.self) { c in
+                        let d = r * 3 + c
+                        Text(mask & bit(d) != 0 ? "\(d)" : " ")
+                            .font(.system(size: size * 0.22, weight: d == highlight ? .bold : .medium).monospacedDigit())
+                            .strikethrough(struck & bit(d) != 0)
+                            .foregroundStyle(d == highlight ? Color.accentColor : Color.textSecondary)
+                            .opacity(struck & bit(d) != 0 ? 0.45 : 1)
+                            .frame(width: size / 3.4, height: size / 3.4)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct FloatingScore: View {
+    var points: Int
+    @State private var up = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Text("+\(points)")
+            .font(.syneFixed(.bold, size: 15))
+            .foregroundStyle(Color.accentColor)
+            .offset(y: up ? -34 : -6)
+            .opacity(up ? 0 : 1)
+            .onAppear {
+                if reduceMotion { up = true; return }
+                withAnimation(.easeOut(duration: 0.9)) { up = true }
+            }
     }
 }
 
@@ -80,13 +192,13 @@ private struct GridLines: View {
         Canvas { ctx, size in
             let c = size.width / 9
             for k in 1..<9 {
-                let thick = k % 3 == 0
                 var p = Path()
                 p.move(to: CGPoint(x: CGFloat(k) * c, y: 0))
                 p.addLine(to: CGPoint(x: CGFloat(k) * c, y: size.height))
                 p.move(to: CGPoint(x: 0, y: CGFloat(k) * c))
                 p.addLine(to: CGPoint(x: size.width, y: CGFloat(k) * c))
-                ctx.stroke(p, with: .color(.primary.opacity(thick ? 0.6 : 0.18)), lineWidth: thick ? 2 : 0.5)
+                let thick = k % 3 == 0
+                ctx.stroke(p, with: .color(thick ? Color.primary.opacity(0.35) : Color.line), lineWidth: thick ? 1.6 : 0.8)
             }
         }
     }

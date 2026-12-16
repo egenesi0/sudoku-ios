@@ -1,8 +1,10 @@
 import Foundation
 import SudokuEngine
+import SudokuGame
 
-/// Launch arguments used by CI to open the app on a given screen for screenshots:
-///   -tab play|daily|me   -level easy…extreme   -seed 42   -demoMoves 12
+/// Launch arguments used by CI to open the app on a given screen for screenshots
+/// (scripts/screenshots.sh). With any of them, the app uses a throwaway store.
+///   -screen home|play|hint|win|over|daily|me   -level easy…extreme   -seed 42   -demoMoves 12
 enum Launch {
     static let arguments = ProcessInfo.processInfo.arguments
 
@@ -11,8 +13,43 @@ enum Launch {
         return arguments[i + 1]
     }
 
-    static var tab: AppTab { value("tab").flatMap(AppTab.init(rawValue:)) ?? .play }
-    static var level: Level { value("level").flatMap(Level.init(rawValue:)) ?? .easy }
-    static var seed: UInt32? { value("seed").flatMap { UInt32($0) } }
+    static var screen: String? { value("screen") }
+    static var isScreenshot: Bool { screen != nil }
+    static var level: Level { value("level").flatMap(Level.init(rawValue:)) ?? .medium }
+    static var seed: UInt32 { value("seed").flatMap { UInt32($0) } ?? 7 }
     static var demoMoves: Int { value("demoMoves").flatMap { Int($0) } ?? 0 }
+
+    /// A fresh store for each screenshot run.
+    static var screenshotDefaults: UserDefaults {
+        let d = UserDefaults(suiteName: "screenshots")!
+        d.removePersistentDomain(forName: "screenshots")
+        return d
+    }
+
+    @MainActor
+    static func apply(to router: Router) {
+        guard let screen else { return }
+        switch screen {
+        case "home":
+            if demoMoves > 0 {
+                router.newGame(level, seed: seed)
+                router.session?.demoFill(demoMoves)
+                router.session?.setVisible(false)
+                router.closeGame()
+            }
+        case "play", "hint", "win", "over":
+            router.newGame(level, seed: seed)
+            guard let s = router.session else { return }
+            s.demoFill(demoMoves)
+            if screen == "hint" { s.askHint() }
+            if screen == "win" { s.demoFinish() }
+            if screen == "over" { s.demoLose() }
+        case "daily":
+            router.tab = .daily
+        case "me":
+            router.tab = .me
+        default:
+            break
+        }
+    }
 }

@@ -75,7 +75,7 @@ Without a Mac, CI does the work:
 - `.github/workflows/app.yml` builds the app for the Simulator on every push and pull request, then runs `scripts/screenshots.sh`, which takes light and dark screenshots of each screen. They are in the run's `screenshots` artifact.
 - `.github/workflows/testflight.yml` (Run workflow on the Actions tab) archives the app and uploads it to TestFlight. It needs the secrets `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8`. The build number is `CURRENT_PROJECT_VERSION` in `App/project.yml` plus the run number (20.1, 20.2, ...), above every 1.x build.
 
-Launch arguments set the starting state for screenshots: `-tab play|daily|me`, `-level easy…extreme`, `-seed N`, `-demoMoves N` (fills N correct cells).
+Launch arguments set the starting state for screenshots (they use a throwaway store): `-screen home|play|hint|win|over|daily|me`, `-level easy…extreme`, `-seed N`, `-demoMoves N` (fills N correct cells).
 
 ## License
 

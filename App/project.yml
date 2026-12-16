@@ -30,6 +30,9 @@ targets:
       - path: Resources
     dependencies:
       - package: SudokuEngine
+        product: SudokuEngine
+      - package: SudokuEngine
+        product: SudokuGame
     info:
       path: Generated/Info.plist
       properties:
@@ -39,6 +42,10 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.puzzle-games
         LSRequiresIPhoneOS: true
+        UIAppFonts: [Syne-SemiBold.ttf, Syne-Bold.ttf, Syne-ExtraBold.ttf]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.egenesio.sudoku
+            CFBundleURLSchemes: [sudoku, com.egenesio.sudoku]
         UILaunchScreen:
           UIColorName: Background
         UIRequiredDeviceCapabilities: [arm64]
