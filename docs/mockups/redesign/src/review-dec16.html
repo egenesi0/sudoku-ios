@@ -90,13 +90,7 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
    <div class="row"><span class="n">01</span>Time<span class="v">08:14</span></div>
    <div class="row"><span class="n">02</span>Filled<span class="v">62/81</span></div>
    <div class="row"><span class="n">03</span>Mistakes<span class="v" style="color:var(--red)">3/3</span></div>
-  </div>
-  <div class="card" style="margin-top:14px;padding:18px;display:flex;gap:20px;align-items:center">
-   <div class="mini" id="mini1"></div>
-   <div>
-    <div class="eyebrow">Streak</div>
-    <div style="font-size:16px;margin-top:10px;line-height:1.35">Your Hard streak ended at 4. Best: 7.</div>
-   </div>
+   <div class="row" style="height:64px"><span class="n">04</span><div><div>Hard streak</div><div class="note">Best 7</div></div><span class="v"><span style="color:var(--sub)">4</span> <span style="font:400 15px Inter;color:var(--sub)">&rarr;</span> 0</span></div>
   </div>
   <div class="note" style="margin-top:14px;text-align:center">Try again restarts this puzzle with no mistakes. It counts as a loss in your stats either way.</div>
  </div>
@@ -115,10 +109,10 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
  <div class="sheet" style="top:110px">
   <div class="grab"></div>
   <div style="display:flex;justify-content:space-between;align-items:center">
-   <div class="appicon"></div>
+   <div class="mark-wrap" style="color:var(--text)"><svg class="mark" viewBox="150 150 724 724" width="64" height="64"><defs><mask id="MID"><rect x="0" y="0" width="1024" height="1024" fill="#fff"/><text x="512" y="566" text-anchor="middle" font-family="Syne" font-weight="800" font-size="160" fill="#000">7</text></mask></defs><g stroke="currentColor" stroke-width="16" stroke-linecap="round" opacity=".4"><path d="M398 168V854M626 168V854M168 398H856M168 626H856"/></g><g fill="currentColor" font-family="Syne" font-weight="800" font-size="150" text-anchor="middle"><text x="284" y="338">5</text><text x="740" y="338">3</text><text x="284" y="793">9</text><text x="740" y="793">1</text></g><rect x="422" y="422" width="180" height="180" rx="40" fill="currentColor" mask="url(#MID)"/></svg></div>
    <div class="round"><span class="svg" data-i="close"></span></div>
   </div>
-  <div class="h1" style="font-size:30px;margin-top:16px">Support Sudoku</div>
+  <div class="h1" style="font-size:30px;margin-top:16px">Support the<br>development</div>
   <div style="font-size:16px;color:var(--sub);margin-top:8px;line-height:1.4">Sudoku has no ads and no subscriptions, and everything is free. If you enjoy it, a tip helps keep it that way.</div>
   <div class="tip"><div class="e" style="color:var(--acc)"><span class="svg" data-i="kofi" style="font-size:22px"></span></div><div><div style="font-size:17px">Coffee</div><div class="note">A small thank you</div></div><div class="p">€0,99</div></div>
   <div class="tip"><div class="e" style="color:var(--acc)"><span class="svg" data-i="cake" style="font-size:22px"></span></div><div><div style="font-size:17px">Cake</div><div class="note">For a good streak</div></div><div class="p">€2,99</div></div>
@@ -127,6 +121,8 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
   <div style="margin-top:22px;padding:14px 16px;border-radius:16px;background:var(--accsoft);color:var(--acc);font-size:15px"><span class="svg" data-i="heart" style="font-size:15px"></span> You've tipped 2 times. Thank you!</div>
  </div>
 </div>
+
+<div class="phone light" id="tip-jar-light"></div>
 
 <!-- 4. Settings with reminder, language, support -->
 <div class="phone" id="settings">
@@ -213,6 +209,7 @@ const ICONS={"play": "<rect x=\"3.0\" y=\"3.0\" width=\"5\" height=\"5\" rx=\"1.
 const dark=document.getElementById('game-over-dark');
 const light=document.getElementById('game-over-light');
 light.innerHTML=dark.innerHTML;
+document.getElementById('tip-jar-light').innerHTML=document.getElementById('tip-jar').innerHTML.replace('id="MID"','id="MID2"').replace('url(#MID)','url(#MID2)');
 function mini(el){for(let i=0;i<81;i++){const c=document.createElement('i');if([12,40,67].includes(i))c.className='x';else if((i*7)%10<7)c.className='f';el.appendChild(c)}}
 document.querySelectorAll('.mini').forEach(mini);
 const cal=document.getElementById('cal');
