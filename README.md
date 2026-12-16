@@ -9,7 +9,7 @@ The web game lives in [egenesi0/sudoku-game](https://github.com/egenesi0/sudoku-
 | Milestone | What | State |
 | --- | --- | --- |
 | M0 | `SudokuEngine`: Swift port of the web game's engine, checked against test vectors | done |
-| M1 | App skeleton, CI screenshots, TestFlight | next |
+| M1 | App skeleton, CI screenshots, TestFlight | in progress |
 | M2 | Play screen | |
 | M3 | Home, Daily, Stats, Me, settings, languages, reminders | |
 | M4 | Migration of 1.x data, parity checks | |
@@ -59,7 +59,23 @@ No Mac needed for the engine: install the [Swift toolchain](https://www.swift.or
 swift test
 ```
 
-GitHub Actions runs the tests on Linux and macOS for every push and pull request. App builds and TestFlight uploads will also run on GitHub's macOS runners (M1).
+GitHub Actions runs the tests on Linux and macOS for every push and pull request.
+
+### The app
+
+The Xcode project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen) from `App/project.yml`, so only the spec is committed. On a Mac with Xcode 26:
+
+```bash
+brew install xcodegen
+cd App && xcodegen && open Sudoku.xcodeproj
+```
+
+Without a Mac, CI does the work:
+
+- `.github/workflows/app.yml` builds the app for the Simulator on every push and pull request, then runs `scripts/screenshots.sh`, which takes light and dark screenshots of each screen. They are in the run's `screenshots` artifact.
+- `.github/workflows/testflight.yml` (Run workflow on the Actions tab) archives the app and uploads it to TestFlight. It needs the secrets `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8`. The build number is `CURRENT_PROJECT_VERSION` in `App/project.yml` plus the run number (20.1, 20.2, ...), above every 1.x build.
+
+Launch arguments set the starting state for screenshots: `-tab play|daily|me`, `-level easy…extreme`, `-seed N`, `-demoMoves N` (fills N correct cells).
 
 ## License
 

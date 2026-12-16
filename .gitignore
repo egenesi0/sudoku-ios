@@ -5,3 +5,8 @@ xcuserdata/
 DerivedData/
 *.xcuserstate
 .DS_Store
+
+# XcodeGen output (App/project.yml is the source)
+App/*.xcodeproj/
+App/Generated/
+build/
