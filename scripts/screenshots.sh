@@ -13,49 +13,68 @@ out="$2"
 bundle_id="com.egenesio.sudoku"
 mkdir -p "$out"
 
-# the newest iOS runtime's iPhone, preferring a plain "Pro" model
-udid=$(xcrun simctl list devices available -j | python3 -c '
+# Newest iOS runtime, and a simulator for a device type on it (created if missing).
+runtime=$(xcrun simctl list runtimes available -j | python3 -c '
 import json, sys
-best = None
-for runtime, devices in json.load(sys.stdin)["devices"].items():
-    if ".iOS-" not in runtime:
-        continue
-    version = tuple(int(x) for x in runtime.rsplit("iOS-", 1)[1].split("-"))
-    for d in devices:
-        name = d["name"]
-        if not d.get("isAvailable", True) or not name.startswith("iPhone"):
-            continue
-        score = (version, "Pro" in name and "Max" not in name, name)
-        if best is None or score > best[0]:
-            best = (score, d["udid"])
-print(best[1])
+rs = [r for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS"]
+print(max(rs, key=lambda r: tuple(int(x) for x in r["version"].split(".")))["identifier"])
 ')
-echo "Simulator: $(xcrun simctl list devices | grep "$udid")"
+echo "Runtime: $runtime"
 
-xcrun simctl boot "$udid" 2>/dev/null || true
-xcrun simctl bootstatus "$udid" -b
-xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
-xcrun simctl install "$udid" "$app"
+# $1: device type name pattern (python regex). Prints a UDID, or nothing if no such type.
+simulator() {
+  xcrun simctl list -j | python3 -c '
+import json, re, sys, subprocess
+data = json.load(sys.stdin)
+pattern, runtime = sys.argv[1], sys.argv[2]
+for d in data["devices"].get(runtime, []):
+    if d.get("isAvailable", True) and re.fullmatch(pattern, d["name"]):
+        print(d["udid"]); sys.exit()
+supported = {t["identifier"] for r in data["runtimes"] if r["identifier"] == runtime for t in r.get("supportedDeviceTypes", [])}
+for t in sorted(data["devicetypes"], key=lambda t: t["name"], reverse=True):
+    if re.fullmatch(pattern, t["name"]) and (not supported or t["identifier"] in supported):
+        print(subprocess.check_output(["xcrun", "simctl", "create", t["name"], t["identifier"], runtime], text=True).strip()); sys.exit()
+' "$1" "$runtime"
+}
 
+# $1 udid, $2 label, $3 content size, $4 appearances, $5... shots ("name|args")
+shoot() {
+  local udid="$1" label="$2" size="$3" appearances="$4"; shift 4
+  echo "== $label: $(xcrun simctl list devices | grep "$udid")"
+  xcrun simctl boot "$udid" 2>/dev/null || true
+  xcrun simctl bootstatus "$udid" -b >/dev/null
+  xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+  xcrun simctl ui "$udid" content_size "$size"
+  xcrun simctl install "$udid" "$app"
+  for appearance in $appearances; do
+    xcrun simctl ui "$udid" appearance "$appearance"
+    for shot in "$@"; do
+      local name="${shot%%|*}" args="${shot#*|}"
+      xcrun simctl terminate "$udid" "$bundle_id" 2>/dev/null || true
+      # shellcheck disable=SC2086
+      xcrun simctl launch "$udid" "$bundle_id" $args >/dev/null
+      sleep 4
+      xcrun simctl io "$udid" screenshot "$out/$label-$appearance-$name.png" >/dev/null
+      echo "$out/$label-$appearance-$name.png"
+    done
+  done
+  xcrun simctl shutdown "$udid" || true
+}
+
+play="1-play|-tab play -level medium -seed 7 -demoMoves 14"
 shots=(
-  "1-play|-tab play -level medium -seed 7 -demoMoves 14"
+  "$play"
   "2-new-game|-tab play -level hard -seed 3"
   "3-daily|-tab daily"
   "4-me|-tab me"
 )
 
-for appearance in light dark; do
-  xcrun simctl ui "$udid" appearance "$appearance"
-  for shot in "${shots[@]}"; do
-    name="${shot%%|*}"
-    args="${shot#*|}"
-    xcrun simctl terminate "$udid" "$bundle_id" 2>/dev/null || true
-    # shellcheck disable=SC2086
-    xcrun simctl launch "$udid" "$bundle_id" $args >/dev/null
-    sleep 4
-    xcrun simctl io "$udid" screenshot "$out/$appearance-$name.png" >/dev/null
-    echo "$out/$appearance-$name.png"
-  done
-done
-
-xcrun simctl shutdown "$udid" || true
+# The main set on a 6.3" Pro, light and dark.
+shoot "$(simulator 'iPhone \d+ Pro')" pro large "light dark" "${shots[@]}"
+# Smallest and largest screens.
+small=$(simulator 'iPhone SE.*' || true)
+[ -n "$small" ] || small=$(simulator 'iPhone \d+e')
+shoot "$small" small large dark "$play" "4-me|-tab me"
+shoot "$(simulator 'iPhone \d+ Pro Max')" max large dark "$play"
+# Largest accessibility text size.
+shoot "$(simulator 'iPhone \d+ Pro')" a11y-text accessibility-extra-extra-extra-large dark "$play" "4-me|-tab me"

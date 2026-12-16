@@ -25,7 +25,6 @@ struct BoardView: View {
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(.primary.opacity(0.6), lineWidth: 2))
         }
         .aspectRatio(1, contentMode: .fit)
-        .sensoryFeedback(.selection, trigger: game.selected)
     }
 }
 
@@ -46,8 +45,16 @@ private struct CellView: View {
         }
         .contentShape(.rect)
         .accessibilityElement()
-        .accessibilityLabel("Row \(rowOf[index] + 1), column \(colOf[index] + 1), \(v == 0 ? "empty" : "\(v)")")
-        .accessibilityAddTraits(game.selected == index ? .isSelected : [])
+        .accessibilityLabel("Row \(rowOf[index] + 1), column \(colOf[index] + 1)")
+        .accessibilityValue(accessibilityValue)
+        .accessibilityAddTraits(game.selected == index ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var accessibilityValue: String {
+        let v = game.values[index]
+        if v == 0 { return "empty" }
+        if game.isGiven(index) { return "\(v), given" }
+        return game.isWrong(index) ? "\(v), wrong" : "\(v)"
     }
 
     private var background: AnyShapeStyle {
