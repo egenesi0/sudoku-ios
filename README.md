@@ -64,3 +64,7 @@ GitHub Actions runs the tests on Linux and macOS for every push and pull request
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Development
+
+[Claude](https://claude.ai), Anthropic's AI assistant, is used to assist in the development of this project.
