@@ -1,0 +1,66 @@
+# XcodeGen spec for the iOS app. The .xcodeproj is generated, never committed:
+#   brew install xcodegen && cd App && xcodegen
+name: Sudoku
+options:
+  bundleIdPrefix: com.egenesio
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+packages:
+  SudokuEngine:
+    path: ..
+
+settings:
+  base:
+    # 2.0 replaces the Capacitor 1.x app; CI adds the run number (20.<run>),
+    # above every 1.x build (14.x)
+    MARKETING_VERSION: "2.0"
+    CURRENT_PROJECT_VERSION: "20"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+
+targets:
+  Sudoku:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+    dependencies:
+      - package: SudokuEngine
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: Sudoku
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.puzzle-games
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: Background
+        UIRequiredDeviceCapabilities: [arm64]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.egenesio.sudoku
+        PRODUCT_NAME: Sudoku
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+
+schemes:
+  Sudoku:
+    build:
+      targets:
+        Sudoku: all
+    run:
+      config: Debug
+    archive:
+      config: Release

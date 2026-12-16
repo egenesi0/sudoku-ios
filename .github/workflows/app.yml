@@ -1,0 +1,50 @@
+name: App
+
+# Builds the app for the iOS Simulator and takes screenshots of each screen in
+# light and dark mode (artifact "screenshots"). No signing, no secrets.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Simulator build + screenshots
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: xcodebuild -version
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          cd App && xcodegen
+
+      - name: Build for the iOS Simulator
+        run: >
+          xcodebuild -project App/Sudoku.xcodeproj -scheme Sudoku
+          -configuration Debug
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO
+          build
+
+      - name: Screenshots
+        run: scripts/screenshots.sh build/Build/Products/Debug-iphonesimulator/Sudoku.app screenshots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/*.png
+
+      - name: Summary
+        run: |
+          echo "Screenshots: download the **screenshots** artifact of this run." >> "$GITHUB_STEP_SUMMARY"
+          ls screenshots | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
