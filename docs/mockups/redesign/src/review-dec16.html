@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Syne;font-weight:600;src:url(fonts/Syne-600.ttf)}
+@font-face{font-family:Syne;font-weight:700;src:url(fonts/Syne-700.ttf)}
+@font-face{font-family:Syne;font-weight:800;src:url(fonts/Syne-800.ttf)}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/Inter-400.ttf)}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/Inter-500.ttf)}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/Inter-600.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-family:Inter,sans-serif}
+.phone{--bg:#1b1b1b;--card:#262626;--card2:#303030;--line:#353535;--text:#f2f2f2;--sub:#9a9a9f;--acc:#8fa8ff;--onacc:#0f1a4a;--accsoft:#3b4160;--red:#ff8fa8;--redbg:#4a1d2a;--gold:#f5b942;--goldbg:#3d3220;--dim:#454545;
+  width:390px;height:844px;background:var(--bg);color:var(--text);position:relative;overflow:hidden;border-radius:0}
+.light{--bg:#f0eee8;--card:#ffffff;--card2:#f6f5f1;--line:#e6e3db;--text:#1b1b1b;--sub:#77756f;--acc:#4a5fd1;--onacc:#fff;--accsoft:#dfe3f7;--red:#c8324f;--redbg:#f8dde3;--gold:#9a6a00;--goldbg:#f6ead0;--dim:#dcd9d1}
+.status{height:54px;display:flex;justify-content:space-between;align-items:center;padding:0 30px 0 34px;font:600 17px Inter}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000}
+.icons{font-size:13px;letter-spacing:4px}
+.round{width:44px;height:44px;border-radius:22px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--text)}
+.topbar{display:flex;justify-content:space-between;padding:6px 16px 0}
+.pad{padding:0 20px}
+.eyebrow{font:600 13px Inter;letter-spacing:2.4px;text-transform:uppercase;color:var(--acc)}
+.big{font:800 96px/1 Syne;letter-spacing:-2px;color:var(--acc)}
+.card{background:var(--card);border-radius:22px;overflow:hidden}
+.row{display:flex;align-items:center;padding:0 22px;height:52px;border-top:1px solid var(--line);font-size:17px}
+.row:first-child{border-top:0}
+.row .n{color:var(--sub);width:34px;font-size:13px}
+.row .v{margin-left:auto;font:700 18px Syne}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;font:600 14px Inter}
+.btns{position:absolute;left:20px;right:20px;bottom:34px;display:flex;gap:10px}
+.btn{height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font:600 18px Inter}
+.btn.sec{background:var(--accsoft);color:var(--acc);flex:0 0 118px}
+.btn.pri{background:var(--acc);color:var(--onacc);flex:1}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--text);opacity:.85}
+.mini{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:116px;height:116px}
+.mini i{border-radius:2px;background:var(--dim)}
+.mini i.f{background:var(--accsoft)} .mini i.x{background:var(--red)}
+.note{font-size:13px;color:var(--sub);line-height:1.35}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:34px 34px 0 0;padding:10px 20px 40px}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--dim);margin:0 auto 14px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.h1{font:800 34px Syne}
+.tip{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--card2);margin-top:10px}
+.tip .e{width:44px;height:44px;border-radius:12px;background:var(--accsoft);display:flex;align-items:center;justify-content:center;font-size:22px}
+.tip .p{margin-left:auto;background:var(--acc);color:var(--onacc);font:600 15px Inter;padding:8px 14px;border-radius:12px;min-width:76px;text-align:center}
+.set{display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid var(--line)}
+.set:first-child{border-top:0}
+.ic{width:30px;height:30px;border-radius:8px;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;font-size:15px}
+.set .t{font-size:17px} .set .s{font-size:13px;color:var(--sub)}
+.set .r{margin-left:auto;color:var(--sub);font-size:16px}
+.sw{width:51px;height:31px;border-radius:16px;background:var(--acc);position:relative;margin-left:auto}
+.sw:after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff}
+.sw.off{background:var(--dim)} .sw.off:after{right:auto;left:2px}
+.sec-h{font:600 13px Inter;letter-spacing:2.4px;color:var(--acc);margin:22px 0 8px 4px}
+.tabbar{position:absolute;left:16px;right:16px;bottom:22px;height:62px;border-radius:31px;background:rgba(60,60,60,.55);border:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;backdrop-filter:blur(10px)}
+.light .tabbar{background:rgba(255,255,255,.7)}
+.tab{font-size:11px;text-align:center;color:var(--sub);width:96px;padding:6px 0;border-radius:24px}
+.tab b{display:block;font-size:20px;font-weight:400}
+.tab.on{color:var(--acc);background:var(--accsoft)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:15px}
+.cal span{height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;position:relative}
+.cal .w{color:var(--sub);font-size:12px;height:20px}
+.cal .ok{background:var(--accsoft)} .cal .ok:after{content:"✓";position:absolute;top:1px;right:4px;font-size:10px;color:var(--acc)}
+.cal .today{background:var(--acc);color:var(--onacc)}
+.cal .fut{color:var(--dim)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding:0 4px}
+.bars div{flex:1;border-radius:6px;background:var(--acc);position:relative}
+.bars div.l{background:var(--red)} .bars div.l:after{content:"✕";position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--red)}
+.menu{position:absolute;right:20px;top:150px;width:220px;border-radius:20px;background:var(--card2);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden}
+.menu div{padding:11px 16px;font-size:16px;border-top:1px solid var(--line);display:flex}
+.menu div:first-child{border-top:0}
+.menu .ck{width:22px;color:var(--acc)}
+.label{position:absolute;bottom:-26px;font:600 13px Inter;color:#fff}
+</style></head><body>
+
+<!-- 1. Game over, dark -->
+<div class="phone" id="game-over-dark">
+ <div class="island"></div><div class="status"><span>9:41</span><span class="icons">▴◆▮</span></div>
+ <div class="topbar"><div class="round">✕</div><div></div></div>
+ <div class="pad" style="margin-top:14px">
+  <div class="eyebrow" style="color:var(--red)">Out of mistakes · Hard</div>
+  <div style="font-size:19px;color:var(--sub);margin-top:6px">Three wrong numbers. You were</div>
+  <div style="display:flex;align-items:center;gap:14px;margin:18px 0 26px">
+   <div class="big">19</div>
+   <div style="font:500 19px/1.25 Inter;color:var(--sub)">cells<br>from done</div>
+  </div>
+  <div class="card">
+   <div class="row"><span class="n">01</span>Time<span class="v">08:14</span></div>
+   <div class="row"><span class="n">02</span>Filled<span class="v">62/81</span></div>
+   <div class="row"><span class="n">03</span>Mistakes<span class="v" style="color:var(--red)">3/3</span></div>
+  </div>
+  <div class="card" style="margin-top:14px;padding:18px;display:flex;gap:20px;align-items:center">
+   <div class="mini" id="mini1"></div>
+   <div>
+    <div class="eyebrow">Streak</div>
+    <div style="font-size:16px;margin-top:10px;line-height:1.35">Your Hard streak ended at 4. Best: 7.</div>
+   </div>
+  </div>
+  <div class="note" style="margin-top:16px;text-align:center">Try again restarts this puzzle with no mistakes. It counts as a loss in your stats either way.</div>
+ </div>
+ <div class="btns"><div class="btn sec">Home</div><div class="btn pri">Try again</div></div>
+ <div style="position:absolute;bottom:96px;left:0;right:0;text-align:center;font:600 16px Inter;color:var(--acc)">New Hard game</div>
+ <div class="home"></div>
+</div>
+
+<!-- 2. Game over, light -->
+<div class="phone light" id="game-over-light"></div>
+
+<!-- 3. Tip jar sheet -->
+<div class="phone" id="tip-jar">
+ <div class="island"></div><div class="status"><span>9:41</span><span class="icons">▴◆▮</span></div>
+ <div class="pad"><div class="h1" style="margin-top:40px">Settings</div></div>
+ <div class="scrim"></div>
+ <div class="sheet" style="top:110px">
+  <div class="grab"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <div class="round" style="visibility:hidden">✕</div>
+   <div class="round">✕</div>
+  </div>
+  <div style="font-size:40px;margin-top:4px">☕</div>
+  <div class="h1" style="font-size:30px;margin-top:6px">Support Sudoku</div>
+  <div style="font-size:16px;color:var(--sub);margin-top:8px;line-height:1.4">Sudoku has no ads and no subscriptions, and everything is free. If you enjoy it, a tip helps keep it that way.</div>
+  <div class="tip"><div class="e">☕</div><div><div style="font-size:17px">Coffee</div><div class="note">A small thank you</div></div><div class="p">€0,99</div></div>
+  <div class="tip"><div class="e">🍰</div><div><div style="font-size:17px">Cake</div><div class="note">For a good streak</div></div><div class="p">€2,99</div></div>
+  <div class="tip"><div class="e">🎁</div><div><div style="font-size:17px">Big tip</div><div class="note">You're the best</div></div><div class="p">€6,99</div></div>
+  <div class="note" style="margin-top:18px">Tips are one-time in-app purchases. They don't unlock anything and can't be restored. Prices come from the App Store in your currency.</div>
+  <div style="margin-top:22px;padding:14px 16px;border-radius:16px;background:var(--accsoft);color:var(--acc);font-size:15px">♥ You've tipped 2 times. Thank you!</div>
+ </div>
+</div>
+
+<!-- 4. Settings with reminder, language, support -->
+<div class="phone" id="settings">
+ <div class="island"></div><div class="status"><span>9:41</span><span class="icons">▴◆▮</span></div>
+ <div class="pad">
+  <div class="h1" style="margin-top:30px">Settings</div>
+  <div class="sec-h">REMINDER</div>
+  <div class="card">
+   <div class="set"><div class="ic">🔔</div><div><div class="t">Daily reminder</div><div class="s">A nudge for the daily puzzle</div></div><div class="sw"></div></div>
+   <div class="set"><div class="ic">⏰</div><div class="t">Time</div><div class="r" style="background:var(--card2);color:var(--text);padding:6px 10px;border-radius:8px">20:30</div></div>
+  </div>
+  <div class="note" style="margin:8px 6px 0">Notifications are off for Sudoku. <span style="color:var(--acc)">Open Settings</span> to turn them on.</div>
+  <div class="sec-h">FEEL</div>
+  <div class="card">
+   <div class="set"><div class="ic">◐</div><div class="t">Appearance</div><div class="r">System ›</div></div>
+   <div class="set"><div class="ic">🌐</div><div><div class="t">Language</div><div class="s">Opens Sudoku in the Settings app</div></div><div class="r">English ↗</div></div>
+  </div>
+  <div class="sec-h">MORE</div>
+  <div class="card">
+   <div class="set"><div class="ic">☕</div><div><div class="t">Support Sudoku</div><div class="s">Leave a tip</div></div><div class="r">›</div></div>
+   <div class="set"><div class="ic">★</div><div class="t">Rate on the App Store</div><div class="r">↗</div></div>
+  </div>
+ </div>
+ <div class="tabbar"><div class="tab"><b>▦</b>Play</div><div class="tab"><b>▤</b>Daily</div><div class="tab on"><b>◉</b>Me</div></div>
+ <div class="home"></div>
+</div>
+
+<!-- 5. Notification pre-prompt -->
+<div class="phone" id="reminder-ask">
+ <div class="island"></div><div class="status"><span>9:41</span><span class="icons">▴◆▮</span></div>
+ <div class="pad"><div class="h1" style="margin-top:30px">Settings</div></div>
+ <div class="scrim"></div>
+ <div class="sheet" style="top:420px">
+  <div class="grab"></div>
+  <div style="font-size:40px">🔔</div>
+  <div class="h1" style="font-size:28px;margin-top:8px">A daily nudge?</div>
+  <div style="font-size:16px;color:var(--sub);margin-top:8px;line-height:1.4">Once a day at 20:30, only if you haven't played the daily puzzle yet. Next, iOS asks if Sudoku may send notifications.</div>
+  <div class="btn pri" style="margin-top:22px">Continue</div>
+  <div class="btn" style="margin-top:6px;color:var(--acc)">Not now</div>
+ </div>
+ <div class="home"></div>
+</div>
+
+<!-- 6. Stats with level menu and marked losses -->
+<div class="phone" id="stats">
+ <div class="island"></div><div class="status"><span>9:41</span><span class="icons">▴◆▮</span></div>
+ <div class="pad">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:30px">
+   <div class="h1">Stats</div>
+   <div style="background:var(--card2);border:1px solid var(--line);border-radius:22px;padding:10px 16px;font:600 16px Inter">Hard ⌄</div>
+  </div>
+  <div class="card" style="margin-top:18px;padding:18px;display:flex;gap:18px;align-items:center">
+   <div style="width:64px;height:64px;border-radius:32px;border:6px solid var(--acc);display:flex;align-items:center;justify-content:center;font:700 16px Syne">78%</div>
+   <div><div class="eyebrow" style="color:var(--sub)">Win rate</div><div style="font:800 26px Syne">18 <span style="font:400 15px Inter;color:var(--sub)">of 23</span></div></div>
+  </div>
+  <div class="eyebrow" style="color:var(--sub);margin:22px 0 26px 4px">Last 10 games</div>
+  <div class="bars"><div style="height:60%"></div><div style="height:45%"></div><div style="height:80%"></div><div style="height:55%"></div><div class="l" style="height:20%"></div><div style="height:50%"></div><div style="height:85%"></div><div style="height:62%"></div><div class="l" style="height:24%"></div><div style="height:70%"></div></div>
+  <div class="note" style="margin:10px 4px">Bar height is solve time. ✕ marks a lost game.</div>
+ </div>
+ <div class="menu">
+  <div><span class="ck"></span>Easy</div><div><span class="ck"></span>Medium</div><div><span class="ck">✓</span>Hard</div><div><span class="ck"></span>Expert</div><div><span class="ck"></span>Master</div><div><span class="ck"></span>Extreme</div>
+ </div>
+ <div class="tabbar"><div class="tab"><b>▦</b>Play</div><div class="tab"><b>▤</b>Daily</div><div class="tab on"><b>◉</b>Me</div></div>
+ <div class="home"></div>
+</div>
+
+<!-- 7. Daily calendar with check marks -->
+<div class="phone" id="daily">
+ <div class="island"></div><div class="status"><span>9:41</span><span class="icons">▴◆▮</span></div>
+ <div class="pad">
+  <div class="h1" style="margin-top:30px">Daily</div>
+  <div class="card" style="margin-top:16px;padding:18px">
+   <div style="display:flex;justify-content:space-between;font:600 17px Inter;margin-bottom:12px"><span style="color:var(--acc)">‹</span>December 2026<span style="color:var(--acc)">›</span></div>
+   <div class="cal" id="cal"></div>
+   <div class="note" style="margin-top:12px">✓ Solved · 12 of 15 this month</div>
+  </div>
+ </div>
+ <div class="tabbar"><div class="tab"><b>▦</b>Play</div><div class="tab on"><b>▤</b>Daily</div><div class="tab"><b>◉</b>Me</div></div>
+ <div class="home"></div>
+</div>
+
+<script>
+const dark=document.getElementById('game-over-dark');
+const light=document.getElementById('game-over-light');
+light.innerHTML=dark.innerHTML;
+function mini(el){for(let i=0;i<81;i++){const c=document.createElement('i');if([12,40,67].includes(i))c.className='x';else if((i*7)%10<7)c.className='f';el.appendChild(c)}}
+document.querySelectorAll('.mini').forEach(mini);
+const cal=document.getElementById('cal');
+let h='';['M','T','W','T','F','S','S'].forEach(d=>h+=`<span class="w">${d}</span>`);
+h+='<span></span>';
+const missed=[4,9,13];
+for(let d=1;d<=31;d++){let c=d<16?(missed.includes(d)?'':'ok'):(d==16?'today':'fut');h+=`<span class="${c}">${d}</span>`}
+cal.innerHTML=h;
+</script>
+</body></html>
