@@ -46,6 +46,9 @@ shoot() {
   xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
   xcrun simctl ui "$udid" content_size "$size"
   xcrun simctl install "$udid" "$app"
+  # The first launch on a fresh simulator can take longer than the wait below.
+  xcrun simctl launch "$udid" "$bundle_id" >/dev/null
+  sleep 10
   for appearance in $appearances; do
     xcrun simctl ui "$udid" appearance "$appearance"
     for shot in "$@"; do
