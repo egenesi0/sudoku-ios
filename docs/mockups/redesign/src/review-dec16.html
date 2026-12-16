@@ -44,7 +44,7 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
 .tip .p{margin-left:auto;background:var(--acc);color:var(--onacc);font:600 15px Inter;padding:8px 14px;border-radius:12px;min-width:76px;text-align:center}
 .set{display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid var(--line)}
 .set:first-child{border-top:0}
-.ic{width:30px;height:30px;border-radius:8px;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;font-size:15px}
+.ic{width:30px;height:30px;border-radius:8px;background:var(--acc);color:var(--onacc);flex:none;display:flex;align-items:center;justify-content:center;font-size:15px}
 .set .t{font-size:17px} .set .s{font-size:13px;color:var(--sub)}
 .set .r{margin-left:auto;color:var(--sub);font-size:16px}
 .sw{width:51px;height:31px;border-radius:16px;background:var(--acc);position:relative;margin-left:auto}
@@ -53,9 +53,9 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
 .sec-h{font:600 13px Inter;letter-spacing:2.4px;color:var(--acc);margin:22px 0 8px 4px}
 .tabbar{position:absolute;left:16px;right:16px;bottom:22px;height:62px;border-radius:31px;background:rgba(60,60,60,.55);border:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;backdrop-filter:blur(10px)}
 .light .tabbar{background:rgba(255,255,255,.7)}
-.tab{font-size:11px;text-align:center;color:var(--sub);width:96px;padding:6px 0;border-radius:24px}
-.tab b{display:block;font-size:20px;font-weight:400}
-.tab.on{color:var(--acc);background:var(--accsoft)}
+.tab{font-size:11px;font-weight:600;text-align:center;color:var(--text);width:96px;padding:6px 0;border-radius:24px}
+.tab b{display:block;font-size:24px;font-weight:400;line-height:1}
+.tab.on{color:var(--acc);background:rgba(0,0,0,.45)}.light .tab.on{background:rgba(0,0,0,.07)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:15px}
 .cal span{height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;position:relative}
 .cal .w{color:var(--sub);font-size:12px;height:20px}
@@ -70,12 +70,15 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
 .menu div:first-child{border-top:0}
 .menu .ck{width:22px;color:var(--acc)}
 .label{position:absolute;bottom:-26px;font:600 13px Inter;color:#fff}
+.svg{display:inline-flex;align-items:center;justify-content:center}.svg svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.appicon{width:64px;height:64px;border-radius:15px;background:url(icon.png) center/cover;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.btn.ter{background:var(--card2);color:var(--text);flex:1}
 </style></head><body>
 
 <!-- 1. Game over, dark -->
 <div class="phone" id="game-over-dark">
  <div class="island"></div><div class="status"><span>9:41</span><span class="icons">▴◆▮</span></div>
- <div class="topbar"><div class="round">✕</div><div></div></div>
+ <div class="topbar"><div class="round"><span class="svg" data-i="close"></span></div><div></div></div>
  <div class="pad" style="margin-top:14px">
   <div class="eyebrow" style="color:var(--red)">Out of mistakes · Hard</div>
   <div style="font-size:19px;color:var(--sub);margin-top:6px">Three wrong numbers. You were</div>
@@ -95,10 +98,9 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
     <div style="font-size:16px;margin-top:10px;line-height:1.35">Your Hard streak ended at 4. Best: 7.</div>
    </div>
   </div>
-  <div class="note" style="margin-top:16px;text-align:center">Try again restarts this puzzle with no mistakes. It counts as a loss in your stats either way.</div>
+  <div class="note" style="margin-top:14px;text-align:center">Try again restarts this puzzle with no mistakes. It counts as a loss in your stats either way.</div>
  </div>
- <div class="btns"><div class="btn sec">Home</div><div class="btn pri">Try again</div></div>
- <div style="position:absolute;bottom:96px;left:0;right:0;text-align:center;font:600 16px Inter;color:var(--acc)">New Hard game</div>
+ <div class="btns" style="flex-direction:column"><div class="btn pri" style="flex:none">Try again</div><div style="display:flex;gap:10px"><div class="btn ter">Home</div><div class="btn ter">New Hard game</div></div></div>
  <div class="home"></div>
 </div>
 
@@ -113,17 +115,16 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
  <div class="sheet" style="top:110px">
   <div class="grab"></div>
   <div style="display:flex;justify-content:space-between;align-items:center">
-   <div class="round" style="visibility:hidden">✕</div>
-   <div class="round">✕</div>
+   <div class="appicon"></div>
+   <div class="round"><span class="svg" data-i="close"></span></div>
   </div>
-  <div style="font-size:40px;margin-top:4px">☕</div>
-  <div class="h1" style="font-size:30px;margin-top:6px">Support Sudoku</div>
+  <div class="h1" style="font-size:30px;margin-top:16px">Support Sudoku</div>
   <div style="font-size:16px;color:var(--sub);margin-top:8px;line-height:1.4">Sudoku has no ads and no subscriptions, and everything is free. If you enjoy it, a tip helps keep it that way.</div>
-  <div class="tip"><div class="e">☕</div><div><div style="font-size:17px">Coffee</div><div class="note">A small thank you</div></div><div class="p">€0,99</div></div>
-  <div class="tip"><div class="e">🍰</div><div><div style="font-size:17px">Cake</div><div class="note">For a good streak</div></div><div class="p">€2,99</div></div>
-  <div class="tip"><div class="e">🎁</div><div><div style="font-size:17px">Big tip</div><div class="note">You're the best</div></div><div class="p">€6,99</div></div>
+  <div class="tip"><div class="e" style="color:var(--acc)"><span class="svg" data-i="kofi" style="font-size:22px"></span></div><div><div style="font-size:17px">Coffee</div><div class="note">A small thank you</div></div><div class="p">€0,99</div></div>
+  <div class="tip"><div class="e" style="color:var(--acc)"><span class="svg" data-i="cake" style="font-size:22px"></span></div><div><div style="font-size:17px">Cake</div><div class="note">For a good streak</div></div><div class="p">€2,99</div></div>
+  <div class="tip"><div class="e" style="color:var(--acc)"><span class="svg" data-i="gift" style="font-size:22px"></span></div><div><div style="font-size:17px">Big tip</div><div class="note">You're the best</div></div><div class="p">€6,99</div></div>
   <div class="note" style="margin-top:18px">Tips are one-time in-app purchases. They don't unlock anything and can't be restored. Prices come from the App Store in your currency.</div>
-  <div style="margin-top:22px;padding:14px 16px;border-radius:16px;background:var(--accsoft);color:var(--acc);font-size:15px">♥ You've tipped 2 times. Thank you!</div>
+  <div style="margin-top:22px;padding:14px 16px;border-radius:16px;background:var(--accsoft);color:var(--acc);font-size:15px"><span class="svg" data-i="heart" style="font-size:15px"></span> You've tipped 2 times. Thank you!</div>
  </div>
 </div>
 
@@ -134,22 +135,22 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
   <div class="h1" style="margin-top:30px">Settings</div>
   <div class="sec-h">REMINDER</div>
   <div class="card">
-   <div class="set"><div class="ic">🔔</div><div><div class="t">Daily reminder</div><div class="s">A nudge for the daily puzzle</div></div><div class="sw"></div></div>
-   <div class="set"><div class="ic">⏰</div><div class="t">Time</div><div class="r" style="background:var(--card2);color:var(--text);padding:6px 10px;border-radius:8px">20:30</div></div>
+   <div class="set"><div class="ic"><span class="svg" data-i="bell" style="font-size:17px"></span></div><div><div class="t">Daily reminder</div><div class="s">A nudge for the daily puzzle</div></div><div class="sw"></div></div>
+   <div class="set"><div class="ic"><span class="svg" data-i="clock" style="font-size:17px"></span></div><div class="t">Time</div><div class="r" style="background:var(--card2);color:var(--text);padding:6px 10px;border-radius:8px">20:30</div></div>
   </div>
   <div class="note" style="margin:8px 6px 0">Notifications are off for Sudoku. <span style="color:var(--acc)">Open Settings</span> to turn them on.</div>
   <div class="sec-h">FEEL</div>
   <div class="card">
-   <div class="set"><div class="ic">◐</div><div class="t">Appearance</div><div class="r">System ›</div></div>
-   <div class="set"><div class="ic">🌐</div><div><div class="t">Language</div><div class="s">Opens Sudoku in the Settings app</div></div><div class="r">English ↗</div></div>
+   <div class="set"><div class="ic"><span class="svg" data-i="appearance" style="font-size:17px"></span></div><div class="t">Appearance</div><div class="r">System <span class="svg" data-i="chevron" style="font-size:14px"></span></div></div>
+   <div class="set"><div class="ic"><span class="svg" data-i="language" style="font-size:17px"></span></div><div><div class="t">Language</div><div class="s">Opens Sudoku in the Settings app</div></div><div class="r">English <span class="svg" data-i="external" style="font-size:14px"></span></div></div>
   </div>
   <div class="sec-h">MORE</div>
   <div class="card">
-   <div class="set"><div class="ic">☕</div><div><div class="t">Support Sudoku</div><div class="s">Leave a tip</div></div><div class="r">›</div></div>
-   <div class="set"><div class="ic">★</div><div class="t">Rate on the App Store</div><div class="r">↗</div></div>
+   <div class="set"><div class="ic"><span class="svg" data-i="kofi" style="font-size:17px"></span></div><div><div class="t">Support Sudoku</div><div class="s">Leave a tip</div></div><div class="r"><span class="svg" data-i="chevron" style="font-size:16px"></span></div></div>
+   <div class="set"><div class="ic"><span class="svg" data-i="star" style="font-size:17px"></span></div><div class="t">Rate on the App Store</div><div class="r"><span class="svg" data-i="external" style="font-size:16px"></span></div></div>
   </div>
  </div>
- <div class="tabbar"><div class="tab"><b>▦</b>Play</div><div class="tab"><b>▤</b>Daily</div><div class="tab on"><b>◉</b>Me</div></div>
+ <div class="tabbar"><div class="tab"><b><span class="svg" data-i="play"></span></b>Play</div><div class="tab"><b><span class="svg" data-i="daily"></span></b>Daily</div><div class="tab on"><b><span class="svg" data-i="me"></span></b>Me</div></div>
  <div class="home"></div>
 </div>
 
@@ -160,7 +161,7 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
  <div class="scrim"></div>
  <div class="sheet" style="top:420px">
   <div class="grab"></div>
-  <div style="font-size:40px">🔔</div>
+  <div class="ic" style="width:52px;height:52px;border-radius:14px"><span class="svg" data-i="bell" style="font-size:28px"></span></div>
   <div class="h1" style="font-size:28px;margin-top:8px">A daily nudge?</div>
   <div style="font-size:16px;color:var(--sub);margin-top:8px;line-height:1.4">Once a day at 20:30, only if you haven't played the daily puzzle yet. Next, iOS asks if Sudoku may send notifications.</div>
   <div class="btn pri" style="margin-top:22px">Continue</div>
@@ -188,7 +189,7 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
  <div class="menu">
   <div><span class="ck"></span>Easy</div><div><span class="ck"></span>Medium</div><div><span class="ck">✓</span>Hard</div><div><span class="ck"></span>Expert</div><div><span class="ck"></span>Master</div><div><span class="ck"></span>Extreme</div>
  </div>
- <div class="tabbar"><div class="tab"><b>▦</b>Play</div><div class="tab"><b>▤</b>Daily</div><div class="tab on"><b>◉</b>Me</div></div>
+ <div class="tabbar"><div class="tab"><b><span class="svg" data-i="play"></span></b>Play</div><div class="tab"><b><span class="svg" data-i="daily"></span></b>Daily</div><div class="tab on"><b><span class="svg" data-i="me"></span></b>Me</div></div>
  <div class="home"></div>
 </div>
 
@@ -203,11 +204,12 @@ body{background:#888;display:flex;flex-wrap:wrap;gap:20px;padding:20px;font-fami
    <div class="note" style="margin-top:12px">✓ Solved · 12 of 15 this month</div>
   </div>
  </div>
- <div class="tabbar"><div class="tab"><b>▦</b>Play</div><div class="tab on"><b>▤</b>Daily</div><div class="tab"><b>◉</b>Me</div></div>
+ <div class="tabbar"><div class="tab"><b><span class="svg" data-i="play"></span></b>Play</div><div class="tab on"><b><span class="svg" data-i="daily"></span></b>Daily</div><div class="tab"><b><span class="svg" data-i="me"></span></b>Me</div></div>
  <div class="home"></div>
 </div>
 
 <script>
+const ICONS={"play": "<rect x=\"3.0\" y=\"3.0\" width=\"5\" height=\"5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"9.5\" y=\"3.0\" width=\"5\" height=\"5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"16.0\" y=\"3.0\" width=\"5\" height=\"5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"3.0\" y=\"9.5\" width=\"5\" height=\"5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"9.5\" y=\"9.5\" width=\"5\" height=\"5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"16.0\" y=\"9.5\" width=\"5\" height=\"5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"3.0\" y=\"16.0\" width=\"5\" height=\"5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"9.5\" y=\"16.0\" width=\"5\" height=\"5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"16.0\" y=\"16.0\" width=\"5\" height=\"5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>", "daily": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"3\"/><path d=\"M3 9h18\" /><circle cx=\"7.0\" cy=\"12.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"10.3\" cy=\"12.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"13.6\" cy=\"12.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16.9\" cy=\"12.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"7.0\" cy=\"15.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"10.3\" cy=\"15.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"13.6\" cy=\"15.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16.9\" cy=\"15.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"7.0\" cy=\"18.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"10.3\" cy=\"18.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"13.6\" cy=\"18.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16.9\" cy=\"18.3\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/>", "me": "<circle cx=\"12\" cy=\"12\" r=\"9.2\"/><circle cx=\"12\" cy=\"10\" r=\"3.4\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M5.6 18.6a8 8 0 0 1 12.8 0\" fill=\"currentColor\" stroke=\"none\"/>", "bell": "<path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7.5V12l3 2\"/>", "appearance": "<path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/>", "language": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>", "kofi": "<path d=\"M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M16 10h1.5a2.5 2.5 0 0 1 0 5H16M7.5 3.5c0 1 1 1.5 1 2.5M11.5 3.5c0 1 1 1.5 1 2.5\"/>", "star": "<path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/>", "cake": "<path d=\"M4 20h16M5 20v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 5 0M12 12V8M12 5.5v.01\"/>", "gift": "<rect x=\"3.5\" y=\"8\" width=\"17\" height=\"4\" rx=\"1\"/><path d=\"M5 12v8h14v-8M12 8v12M12 8c-1-3-5-4-5-1.5S12 8 12 8zM12 8c1-3 5-4 5-1.5S12 8 12 8z\"/>", "heart": "<path d=\"M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z\"/>", "close": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "chevron": "<path d=\"m9 6 6 6-6 6\"/>", "external": "<path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/>"};document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=`<svg viewBox="0 0 24 24">${ICONS[e.dataset.i]}</svg>`);
 const dark=document.getElementById('game-over-dark');
 const light=document.getElementById('game-over-light');
 light.innerHTML=dark.innerHTML;
