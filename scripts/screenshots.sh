@@ -64,12 +64,16 @@ shoot() {
   xcrun simctl shutdown "$udid" || true
 }
 
-play="1-play|-tab play -level medium -seed 7 -demoMoves 14"
+play="2-play|-screen play -level hard -seed 3 -demoMoves 30"
+home="1-home|-screen home -level medium -seed 7 -demoMoves 20"
 shots=(
+  "$home"
   "$play"
-  "2-new-game|-tab play -level hard -seed 3"
-  "3-daily|-tab daily"
-  "4-me|-tab me"
+  "3-hint|-screen hint -level easy -seed 8 -demoMoves 12"
+  "4-win|-screen win -level hard -seed 3"
+  "5-over|-screen over -level hard -seed 3 -demoMoves 40"
+  "6-daily|-screen daily"
+  "7-me|-screen me"
 )
 
 # The main set on a 6.3" Pro, light and dark.
@@ -77,7 +81,7 @@ shoot "$(simulator 'iPhone \d+ Pro')" pro large "light dark" "${shots[@]}"
 # Smallest and largest screens.
 small=$(simulator 'iPhone SE.*' || true)
 [ -n "$small" ] || small=$(simulator 'iPhone \d+e')
-shoot "$small" small large dark "$play" "4-me|-tab me"
+shoot "$small" small large dark "$home" "$play"
 shoot "$(simulator 'iPhone \d+ Pro Max')" max large dark "$play"
 # Largest accessibility text size.
-shoot "$(simulator 'iPhone \d+ Pro')" a11y-text accessibility-extra-extra-extra-large dark "$play" "4-me|-tab me"
+shoot "$(simulator 'iPhone \d+ Pro')" a11y-text accessibility-extra-extra-extra-large dark "$home" "$play"

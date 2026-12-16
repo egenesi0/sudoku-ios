@@ -1,0 +1,327 @@
+import Foundation
+import Observation
+import SudokuEngine
+import SudokuGame
+
+/// The play screen's state around one `Game`: selection, notes mode, the locked number, the
+/// hint being explained, the clock, and the end of the game. Every change is saved through
+/// `AppModel`. Mirrors the input handling in game.js (input, place, erase, undo, hint, lock).
+@MainActor
+@Observable
+final class PlaySession {
+    let app: AppModel
+    private(set) var game: Game
+    var selected: Int?
+    var notesMode = false
+    /// Long-press a number to lock it: every empty cell tapped gets that number.
+    private(set) var lockedDigit = 0
+    /// The hint being explained on the board (gold) and in the sheet.
+    private(set) var hint: Hint?
+    var showHintSheet = false
+    /// Set when the game is won, for the win screen.
+    private(set) var win: WinSummary?
+    /// The streak before a loss, for the game over screen.
+    private(set) var lostStreak = 0
+    var showOver = false
+    /// Cells that just changed, for a short animation: (cell, kind, id).
+    private(set) var pulse: (cells: [Int], kind: PulseKind, id: Int) = ([], .place, 0)
+    /// The last points won, shown floating over the cell.
+    private(set) var floatingScore: (cell: Int, points: Int, id: Int)?
+
+    enum PulseKind { case place, wrong, wave, hint }
+
+    private var clock: Task<Void, Never>?
+    private var visible = false
+
+    init(app: AppModel, game: Game) {
+        self.app = app
+        self.game = game
+    }
+
+    var settings: GameSettings { app.settings }
+
+    // MARK: Clock
+
+    /// The play screen is on screen and the app is active.
+    func setVisible(_ v: Bool) {
+        visible = v
+        if v { startClock() } else { stopClock(); save() }
+    }
+
+    private func startClock() {
+        stopClock()
+        guard visible, game.isActive else { return }
+        clock = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled else { return }
+                self.game.tick()
+                if self.game.time % 5 == 0 { self.save() }
+            }
+        }
+    }
+
+    private func stopClock() {
+        clock?.cancel()
+        clock = nil
+    }
+
+    func setPaused(_ p: Bool) {
+        guard !game.isOver else { return }
+        game.paused = p
+        save()
+        p ? stopClock() : startClock()
+    }
+
+    private func save() { app.update(game) }
+
+    // MARK: Input
+
+    func tap(_ i: Int) {
+        guard game.isActive else { return }
+        if lockedDigit != 0 && game.values[i] == 0 {
+            selected = i
+            input(lockedDigit)
+            return
+        }
+        if hint?.cell != i { hint = nil }
+        selected = i
+        Feedback.shared.play(.select)
+    }
+
+    /// A tap on a number.
+    func digit(_ d: Int) {
+        guard game.isActive else { return }
+        if lockedDigit != 0 {
+            setLock(lockedDigit == d ? 0 : d)
+            return
+        }
+        input(d)
+    }
+
+    func longPress(_ d: Int) {
+        guard game.isActive else { return }
+        setLock(lockedDigit == d ? 0 : d)
+    }
+
+    private func setLock(_ d: Int) {
+        if d != lockedDigit { selected = nil }
+        lockedDigit = d
+        if d != 0 { Feedback.shared.play(.select) }
+    }
+
+    private func input(_ d: Int) {
+        guard let i = selected else {
+            // no cell chosen: highlight that digit's cells
+            if let first = game.values.firstIndex(of: d) { selected = first }
+            return
+        }
+        if notesMode {
+            if game.toggleNote(i, d) {
+                hint = nil
+                Feedback.shared.play(.note)
+                save()
+            }
+        } else {
+            place(i, d)
+        }
+    }
+
+    private func place(_ i: Int, _ d: Int) {
+        hint = nil
+        handle(game.place(i, d, settings: settings), at: i, fromHint: false)
+    }
+
+    private func handle(_ outcome: PlaceOutcome, at i: Int, fromHint: Bool) {
+        switch outcome {
+        case .ignored:
+            return
+        case .wrong(let lost):
+            Feedback.shared.play(.wrong)
+            animate([i], .wrong)
+            if lost { lose() }
+        case .placed(let gained, let units, let solved):
+            // the number is in: let go of the cell so its highlights don't linger
+            if selected == i && lockedDigit == 0 { selected = nil }
+            if gained > 0 { floatingScore = (i, gained, (floatingScore?.id ?? 0) + 1) }
+            if solved {
+                finishWin(last: i)
+                return
+            }
+            if !units.isEmpty {
+                Feedback.shared.play(.unit)
+                animate(Array(Set(units.flatMap { SudokuEngine.units[$0] })), .wave)
+            } else {
+                Feedback.shared.play(fromHint ? .hint : .place)
+                animate([i], fromHint ? .hint : .place)
+            }
+        }
+        save()
+    }
+
+    private func animate(_ cells: [Int], _ kind: PulseKind) {
+        pulse = (cells, kind, pulse.id + 1)
+    }
+
+    func erase() {
+        guard let i = selected else { return }
+        hint = nil
+        if game.erase(i, settings: settings) {
+            Feedback.shared.play(.tap)
+            save()
+        }
+    }
+
+    func undo() {
+        hint = nil
+        if let i = game.undo() {
+            selected = i
+            Feedback.shared.play(.tap)
+            save()
+        }
+    }
+
+    func toggleNotesMode() {
+        notesMode.toggle()
+        Feedback.shared.play(.select)
+    }
+
+    // MARK: Hints
+
+    var hintsLeft: Int { game.hints }
+
+    /// The hint button. A hint still on screen is shown again instead of spending another.
+    func askHint() {
+        guard game.isActive else { return }
+        if let h = hint, h.kind != .wrong, h.cell >= 0 || h.fill {
+            showHintSheet = true
+            return
+        }
+        guard game.hints > 0 else {
+            hint = nil
+            showHintSheet = true // the sheet says no hints are left
+            return
+        }
+        let h = game.findHint(selected: selected ?? -1)
+        hint = h
+        if game.costs(h) {
+            game.spend(h)
+            if h.cell >= 0 { selected = h.cell }
+            Feedback.shared.play(.hint)
+            save()
+        }
+        showHintSheet = true
+    }
+
+    /// "Show cell": close the sheet and leave the explanation on the board.
+    func showHintCell() {
+        showHintSheet = false
+        if let h = hint, h.cell >= 0 { selected = h.cell }
+    }
+
+    /// "Place n" / "Fill notes".
+    func applyHint() {
+        showHintSheet = false
+        guard let h = hint else { return }
+        hint = nil
+        let outcome = game.apply(h, settings: settings)
+        if h.kind == .notes {
+            Feedback.shared.play(.note)
+            save()
+            return
+        }
+        selected = h.cell
+        handle(outcome, at: h.cell, fromHint: true)
+    }
+
+    // MARK: End
+
+    private func finishWin(last: Int) {
+        stopClock()
+        let bonus = game.finishWin()
+        selected = nil
+        lockedDigit = 0
+        animate(Array(0..<81), .wave)
+        Feedback.shared.play(.win)
+        win = app.booked(win: game, bonus: bonus)
+    }
+
+    private func lose() {
+        stopClock()
+        lostStreak = app.records[game.level].streak
+        lockedDigit = 0
+        Feedback.shared.play(.lose)
+        save()
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(700))
+            self?.showOver = true
+        }
+    }
+
+    /// "Try again": the same puzzle from the start. The loss is booked first.
+    func tryAgain() {
+        app.bookLoss()
+        game.restart()
+        app.noteStarted(game.level)
+        resetUI()
+        save()
+        startClock()
+    }
+
+    func restart() {
+        game.restart()
+        resetUI()
+        save()
+        startClock()
+    }
+
+    private func resetUI() {
+        selected = nil
+        notesMode = false
+        lockedDigit = 0
+        hint = nil
+        win = nil
+        showOver = false
+    }
+
+    /// The game screen is left after a loss (Home or New game).
+    func leaveLost() {
+        if game.lost { app.bookLoss() }
+    }
+
+    // MARK: Screenshots (Launch)
+
+    /// Fills `n` empty cells with their correct numbers, as a game in progress.
+    func demoFill(_ n: Int) {
+        var left = n
+        for i in 0..<81 where left > 0 && game.values[i] == 0 {
+            _ = game.place(i, game.solution[i], settings: settings)
+            left -= 1
+        }
+        game.time = 60 * 4 + 21
+        if let i = (0..<81).first(where: { game.values[$0] == 0 }) {
+            _ = game.toggleNote(i, game.solution[i])
+        }
+        save()
+    }
+
+    /// Solves the puzzle, the last number through the normal input.
+    func demoFinish() {
+        let empty = (0..<81).filter { game.values[$0] == 0 }
+        for i in empty.dropLast() { _ = game.place(i, game.solution[i], settings: settings) }
+        game.time = 10 * 60 + 52
+        guard let last = empty.last else { return }
+        selected = last
+        input(game.solution[last])
+    }
+
+    /// Makes three mistakes.
+    func demoLose() {
+        guard let i = (0..<81).first(where: { game.values[$0] == 0 }) else { return }
+        game.time = 8 * 60 + 14
+        for d in (1...9).filter({ $0 != game.solution[i] }).prefix(3) {
+            selected = i
+            input(d)
+        }
+    }
+}

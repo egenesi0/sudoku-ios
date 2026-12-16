@@ -1,0 +1,253 @@
+import SwiftUI
+import SudokuEngine
+import SudokuGame
+
+extension Level {
+    var title: String { rawValue.capitalized }
+}
+
+/// The play screen (mockup ios-2-play): level and points in the navigation bar with pause and a
+/// menu, the mistakes and time chips, the board, the tool row and the number pad.
+struct PlayScreen: View {
+    @Bindable var session: PlaySession
+    /// Leaves the play screen (back to Home).
+    var onExit: () -> Void
+    /// Starts a new game at a level and stays on the play screen.
+    var onNewGame: (Level) -> Void
+
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var askRestart = false
+
+    private var game: Game { session.game }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Chips(session: session)
+            ZStack {
+                BoardView(session: session)
+                if game.paused { PausedOverlay { session.setPaused(false) } }
+            }
+            ToolRow(session: session)
+            NumberPad(session: session)
+            LockCaption(digit: session.lockedDigit)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .background(Color.appBackground.ignoresSafeArea())
+        .navigationTitle(game.mode == .daily ? "Daily · \(game.level.title)" : game.level.title)
+        .navigationSubtitle("\(formatNumber(game.score)) pts")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    session.setPaused(!game.paused)
+                } label: {
+                    Label(game.paused ? "Resume" : "Pause", systemImage: game.paused ? "play.fill" : "pause.fill")
+                }
+                .disabled(game.isOver)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("Restart this puzzle", systemImage: "arrow.counterclockwise") { askRestart = true }
+                    if game.mode == .classic {
+                        Menu("New game", systemImage: "plus") {
+                            ForEach(Level.allCases, id: \.self) { lv in
+                                Button(lv.title) { onNewGame(lv) }
+                            }
+                        }
+                    }
+                } label: {
+                    Label("More", systemImage: "ellipsis")
+                }
+            }
+        }
+        .confirmationDialog("Restart this puzzle?", isPresented: $askRestart, titleVisibility: .visible) {
+            Button("Restart", role: .destructive) { session.restart() }
+        } message: {
+            Text("Your numbers, notes and points on this puzzle will be cleared.")
+        }
+        .sheet(isPresented: $session.showHintSheet) {
+            HintSheet(session: session)
+                .presentationDetents([.height(320)])
+                .presentationBackgroundInteraction(.enabled(upThrough: .height(320)))
+        }
+        .fullScreenCover(isPresented: Binding(get: { session.win != nil }, set: { _ in })) {
+            if let w = session.win {
+                WinScreen(game: game, summary: w, onHome: onExit, onNewGame: {
+                    game.mode == .daily ? onExit() : onNewGame(game.level)
+                })
+            }
+        }
+        .fullScreenCover(isPresented: $session.showOver) {
+            GameOverScreen(game: game, streak: session.lostStreak, best: session.app.records[game.level].bestStreak,
+                           onTryAgain: { session.tryAgain() },
+                           onHome: { session.leaveLost(); onExit() },
+                           onNewGame: { session.leaveLost(); game.mode == .daily ? onExit() : onNewGame(game.level) })
+        }
+        .onAppear { session.setVisible(scenePhase == .active) }
+        .onDisappear { session.setVisible(false) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active && !game.isOver { session.setPaused(true) }
+            session.setVisible(phase == .active)
+        }
+    }
+}
+
+// MARK: Chips
+
+private struct Chips: View {
+    var session: PlaySession
+
+    var body: some View {
+        let g = session.game
+        let s = session.settings
+        HStack {
+            if s.autoCheck {
+                HStack(spacing: 8) {
+                    Text("MISTAKES").font(.caption.weight(.semibold)).tracking(1.6)
+                    Text(s.mistakeLimit ? "\(g.mistakes)/\(GameRules.maxMistakes)" : "\(g.mistakes)")
+                        .font(.syne(.bold, size: 17, relativeTo: .headline))
+                        .contentTransition(.numericText())
+                }
+                .foregroundStyle(g.mistakes > 0 ? Color.danger : Color.textSecondary)
+                .padding(.horizontal, 14).frame(height: 36)
+                .background(g.mistakes > 0 ? Color.dangerSoft : Color.card, in: .rect(cornerRadius: 12))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Mistakes \(g.mistakes)" + (s.mistakeLimit ? " of \(GameRules.maxMistakes)" : ""))
+            }
+            Spacer()
+            if s.timer {
+                HStack(spacing: 8) {
+                    Text("TIME").font(.caption.weight(.semibold)).tracking(1.6).foregroundStyle(Color.textSecondary)
+                    Text(formatTime(g.time))
+                        .font(.syne(.bold, size: 17, relativeTo: .headline).monospacedDigit())
+                }
+                .padding(.horizontal, 14).frame(height: 36)
+                .background(Color.card, in: .rect(cornerRadius: 12))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Time \(formatTime(g.time))")
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+}
+
+private struct PausedOverlay: View {
+    var resume: () -> Void
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text("Paused").font(.syne(.extraBold, size: 28, relativeTo: .title))
+            Button("Resume", systemImage: "play.fill", action: resume)
+                .buttonStyle(.glassProminent)
+                .controlSize(.large)
+        }
+    }
+}
+
+// MARK: Tools
+
+private struct ToolRow: View {
+    var session: PlaySession
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ToolButton(title: "Undo", icon: "arrow.uturn.backward") { session.undo() }
+                .disabled(session.game.history.isEmpty)
+            ToolButton(title: "Erase", icon: "eraser") { session.erase() }
+            ToolButton(title: "Notes", icon: "pencil", on: session.notesMode) { session.toggleNotesMode() }
+                .accessibilityValue(session.notesMode ? "On" : "Off")
+            ToolButton(title: "Hint", icon: "lightbulb", badge: session.hintsLeft) { session.askHint() }
+                .accessibilityValue("\(session.hintsLeft) left")
+        }
+        .disabled(!session.game.isActive)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+}
+
+private struct ToolButton: View {
+    var title: String
+    var icon: String
+    var on = false
+    var badge: Int?
+    var action: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 5) {
+                Image(systemName: icon).font(.title3)
+                Text(title).font(.footnote)
+            }
+            .frame(maxWidth: .infinity, minHeight: 60)
+            .foregroundStyle(on ? Color.onAccent : Color.primary.opacity(isEnabled ? 0.85 : 0.35))
+            .background(on ? Color.accentColor : Color.card, in: .rect(cornerRadius: 16))
+            .overlay(alignment: .topTrailing) {
+                if let badge {
+                    Text("\(badge)")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(Color.onAccent)
+                        .frame(minWidth: 20, minHeight: 20)
+                        .background(Color.accentColor, in: .circle)
+                        .offset(x: 4, y: -6)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: Number pad
+
+private struct NumberPad: View {
+    var session: PlaySession
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(1...9, id: \.self) { d in
+                let left = session.game.remaining(d)
+                let locked = session.lockedDigit == d
+                VStack(spacing: 2) {
+                    Text("\(d)")
+                        .font(.syne(.bold, size: 30, relativeTo: .title))
+                    Text(left > 0 ? "\(left)" : " ")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(locked ? Color.onAccent.opacity(0.8) : Color.textSecondary)
+                }
+                .foregroundStyle(locked ? Color.onAccent : Color.accentColor)
+                .frame(maxWidth: .infinity, minHeight: 64)
+                .background(locked ? Color.accentColor : .clear, in: .rect(cornerRadius: 14))
+                .opacity(left == 0 && !locked ? 0.25 : 1)
+                .contentShape(.rect)
+                .onTapGesture { session.digit(d) }
+                .onLongPressGesture(minimumDuration: 0.3) { session.longPress(d) }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(d)")
+                .accessibilityValue(locked ? "locked, \(left) left" : "\(left) left")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { session.digit(d) }
+                .accessibilityAction(named: locked ? "Unlock" : "Lock") { session.longPress(d) }
+            }
+        }
+        .disabled(!session.game.isActive)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+}
+
+private struct LockCaption: View {
+    var digit: Int
+
+    var body: some View {
+        Label {
+            Text(digit != 0 ? "\(digit) locked · tap an empty cell to place it" : "Hold a number to lock it")
+        } icon: {
+            Image(systemName: digit != 0 ? "checkmark" : "hand.tap")
+                .foregroundStyle(Color.accentColor)
+        }
+        .font(.footnote)
+        .foregroundStyle(Color.textSecondary)
+        .animation(.default, value: digit)
+    }
+}

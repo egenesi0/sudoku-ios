@@ -1,40 +1,110 @@
 import SwiftUI
 import SudokuEngine
+import SudokuGame
 
 enum AppTab: String, Hashable {
     case play, daily, me
 }
 
+/// Where the app is: the tab, and whether the play screen is open. Deep links and launch
+/// arguments go through here.
+@MainActor
+@Observable
+final class Router {
+    let app: AppModel
+    var tab: AppTab = .play
+    /// The Play tab's navigation path: empty = Home, one entry = the play screen.
+    var playPath: [Int] = []
+    private(set) var session: PlaySession?
+
+    init(app: AppModel) {
+        self.app = app
+    }
+
+    /// Opens the game in progress.
+    func resume() {
+        guard let g = app.resumable else { return }
+        open(g)
+    }
+
+    func newGame(_ level: Level, seed: UInt32? = nil) {
+        app.startClassic(level, seed: seed)
+        if let g = app.game { open(g) }
+    }
+
+    func playDaily() {
+        app.startDaily()
+        if let g = app.game { open(g) }
+    }
+
+    private func open(_ g: Game) {
+        session = PlaySession(app: app, game: g)
+        tab = .play
+        playPath = [(playPath.first ?? 0) + 1]
+    }
+
+    func closeGame() {
+        playPath = []
+    }
+
+    /// sudoku://daily, sudoku://new?level=hard, sudoku://new?level=random, sudoku://stats
+    /// (also com.egenesio.sudoku://, the 1.x scheme).
+    func handle(_ url: URL) {
+        let host = url.host() ?? ""
+        switch host {
+        case "daily":
+            playDaily()
+        case "new":
+            let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "level" }?.value
+            let level = q.flatMap(Level.init(rawValue:)) ?? Level.allCases.randomElement()!
+            newGame(level)
+        case "continue", "play":
+            resume()
+        case "stats", "me":
+            playPath = []
+            tab = .me
+        default:
+            break
+        }
+    }
+}
+
 struct RootView: View {
-    @State private var tab = Launch.tab
-    @State private var game = GameModel(level: Launch.level, seed: Launch.seed)
-    @State private var daily = GameModel(puzzle: Daily.puzzle(for: DateKey.today) ?? generate(.easy, seed: 0))
+    @State private var app: AppModel
+    @State private var router: Router
+
+    init() {
+        let app = AppModel(defaults: Launch.isScreenshot ? Launch.screenshotDefaults : .standard)
+        _app = State(initialValue: app)
+        _router = State(initialValue: Router(app: app))
+    }
 
     var body: some View {
-        TabView(selection: $tab) {
+        @Bindable var router = router
+        TabView(selection: $router.tab) {
             Tab("Play", systemImage: "square.grid.3x3.fill", value: AppTab.play) {
-                NavigationStack {
-                    PlayView(title: "Sudoku", game: game) { level in
-                        game.start(generate(level, seed: UInt32.random(in: .min ... .max)))
-                    }
+                NavigationStack(path: $router.playPath) {
+                    HomeView(app: app, router: router)
+                        .navigationDestination(for: Int.self) { _ in
+                            if let s = router.session {
+                                PlayScreen(session: s, onExit: { router.closeGame() }, onNewGame: { router.newGame($0) })
+                            }
+                        }
                 }
             }
             Tab("Daily", systemImage: "calendar", value: AppTab.daily) {
                 NavigationStack {
-                    PlayView(title: "Daily", subtitle: Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)), game: daily)
+                    DailyView(app: app, router: router)
                 }
             }
             Tab("Me", systemImage: "person.crop.circle", value: AppTab.me) {
                 NavigationStack {
-                    MeView()
+                    MeView(app: app)
                 }
             }
         }
-        .onAppear {
-            if Launch.demoMoves > 0 {
-                game.playDemo(moves: Launch.demoMoves)
-                daily.playDemo(moves: Launch.demoMoves)
-            }
-        }
+        .tint(.accentColor)
+        .onOpenURL { router.handle($0) }
+        .task { Launch.apply(to: router) }
     }
 }
