@@ -36,6 +36,8 @@ struct HomeView: View {
         }
         .background(Color.appBackground.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        // a one-screen layout: past this the cards can't fit their words
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .confirmationDialog(
             "Start a new \(confirmLevel?.title ?? "") game?",
             isPresented: Binding(get: { confirmLevel != nil }, set: { if !$0 { confirmLevel = nil } }),
@@ -69,7 +71,9 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Eyebrow("Continue")
                             Text(g.mode == .daily ? "Daily" : g.level.title)
-                                .font(.syne(.extraBold, size: 30, relativeTo: .title))
+                                .font(.syne(.extraBold, size: 26, relativeTo: .title))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
                                 .foregroundStyle(Color.primary)
                             Text("\(g.mode == .daily ? g.level.title + " · " : "")\(formatTime(g.time)) · \(g.filled) of 81")
                                 .font(.subheadline)

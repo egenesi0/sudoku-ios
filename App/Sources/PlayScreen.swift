@@ -130,7 +130,7 @@ private struct Chips: View {
                 .accessibilityLabel("Time \(formatTime(g.time))")
             }
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
