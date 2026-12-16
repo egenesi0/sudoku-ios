@@ -10,7 +10,8 @@ jobs:
   linux:
     name: Engine tests (Linux)
     runs-on: ubuntu-latest
-    container: swift:6.2-noble
+    # Docker official image via the AWS mirror: pulls from Docker Hub hit its rate limit (429).
+    container: public.ecr.aws/docker/library/swift:6.2-noble
     steps:
       - uses: actions/checkout@v4
       - run: swift test
