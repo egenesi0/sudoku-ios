@@ -2,7 +2,7 @@
 
 The native iOS app of [Sudoku](https://sudoku.egenesio.com), written in SwiftUI so it looks and feels like an iPhone app (Liquid Glass, native sheets, menus and haptics).
 
-The web game lives in [egenesi0/sudoku-game](https://github.com/egenesi0/sudoku-game); the Android app wraps it with Capacitor in [egenesi0/sudoku-mobile](https://github.com/egenesi0/sudoku-mobile). This repo replaces the old Capacitor iOS build and ships under the same bundle ID, `com.egenesio.sudoku`.
+The web game lives in [egenesi0/sudoku-game](https://github.com/egenesi0/sudoku-game); the Android app wraps it with Capacitor in [egenesi0/sudoku-android](https://github.com/egenesi0/sudoku-android). This repo replaces the old Capacitor iOS build and ships under the same bundle ID, `com.egenesio.sudoku`.
 
 ## Status
 
@@ -49,7 +49,7 @@ swift test                           # fix the Swift port until it passes
 
 ## Design
 
-The target design is in [`docs/mockups/redesign`](docs/mockups/redesign) (moved from sudoku-mobile): Syne titles and digits, a mistakes chip, accent switches and a floating glass tab bar.
+The target design is in [`docs/mockups/redesign`](docs/mockups/redesign) (moved from [sudoku-android](https://github.com/egenesi0/sudoku-android), formerly sudoku-mobile): Syne titles and digits, a mistakes chip, accent switches and a floating glass tab bar.
 
 ## Development
 
