@@ -63,7 +63,7 @@ private struct CellView: View {
         let v = game.values[index]
         if v != 0 && v == game.values[s] { return AnyShapeStyle(.tint.opacity(0.2)) }
         if rowOf[s] == rowOf[index] || colOf[s] == colOf[index] || boxOf[s] == boxOf[index] {
-            return AnyShapeStyle(.primary.opacity(0.07))
+            return AnyShapeStyle(.primary.opacity(0.1))
         }
         return AnyShapeStyle(.clear)
     }

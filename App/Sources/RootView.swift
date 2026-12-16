@@ -21,7 +21,7 @@ struct RootView: View {
             }
             Tab("Daily", systemImage: "calendar", value: AppTab.daily) {
                 NavigationStack {
-                    PlayView(title: "Daily", subtitle: DateKey.today, game: daily)
+                    PlayView(title: "Daily", subtitle: Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)), game: daily)
                 }
             }
             Tab("Me", systemImage: "person.crop.circle", value: AppTab.me) {

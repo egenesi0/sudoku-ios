@@ -16,8 +16,11 @@ struct PlayView: View {
     var body: some View {
         VStack(spacing: 20) {
             StatusRow(game: game, onNewGame: onNewGame)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             BoardView(game: game)
+            // Nine buttons in a row can't grow past this and still show their digits.
             NumberPad(game: game)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
