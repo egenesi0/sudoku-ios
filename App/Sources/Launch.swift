@@ -4,7 +4,7 @@ import SudokuGame
 
 /// Launch arguments used by CI to open the app on a given screen for screenshots
 /// (scripts/screenshots.sh). With any of them, the app uses a throwaway store.
-///   -screen home|play|hint|win|over|daily|me|settings|tips   -level easy…extreme   -seed 42   -demoMoves 12
+///   -screen home|play|hint|win|over|daily|me|settings|tips|onboarding   -level easy…extreme   -seed 42   -demoMoves 12
 enum Launch {
     static let arguments = ProcessInfo.processInfo.arguments
 
@@ -44,6 +44,8 @@ enum Launch {
             if screen == "hint" { s.askHint() }
             if screen == "win" { s.demoFinish() }
             if screen == "over" { s.demoLose() }
+        case "onboarding":
+            router.showOnboarding = true
         case "daily":
             router.app.demoRecords(level: level)
             router.tab = .daily

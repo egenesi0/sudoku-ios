@@ -6,6 +6,7 @@ import SudokuGame
 /// Every row has a line icon in an accent square; switches are accent-tinted.
 struct SettingsView: View {
     @Bindable var app: AppModel
+    var router: Router
     @AppStorage(Reminders.enabledKey) private var reminderOn = false
     @AppStorage(Reminders.minutesKey) private var reminderMinutes = Reminders.defaultMinutes
     @AppStorage("appearance") private var appearance = "system"
@@ -107,6 +108,13 @@ struct SettingsView: View {
                 }
 
                 section("More") {
+                    Button { router.showOnboarding = true } label: {
+                        rowContent("questionmark.circle", "How to play", nil) {
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.textSecondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    divider
                     Button { showTips = true } label: {
                         rowContent("cup.and.saucer", "Support Sudoku", "Leave a tip") {
                             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.textSecondary)

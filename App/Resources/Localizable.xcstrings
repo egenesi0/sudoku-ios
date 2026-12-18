@@ -1498,6 +1498,40 @@
         }
       }
     },
+    "Every puzzle has one solution you can reach without guessing. Stuck? A hint shows the next step and why.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni puzzle ha una sola soluzione, che si trova senza tirare a indovinare. Bloccato? Un aiuto mostra il passo successivo e il perché."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque grille a une seule solution, que l’on trouve sans deviner. Bloqué ? Un indice montre l’étape suivante et pourquoi."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Rätsel hat genau eine Lösung, die du ohne Raten findest. Festgefahren? Ein Tipp zeigt den nächsten Schritt und warum."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada sudoku tiene una única solución a la que se llega sin adivinar. ¿Atascado? Una pista muestra el siguiente paso y por qué."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どのパズルも答えは1つで、当て推量なしで解けます。行き詰まったら、ヒントが次の一手と理由を示します。"
+          }
+        }
+      }
+    },
     "Expert": {
       "localizations": {
         "it": {
@@ -1630,6 +1664,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "メモを埋める"
+          }
+        }
+      }
+    },
+    "Fill the grid": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riempi la griglia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplis la grille"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fülle das Raster"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa la cuadrícula"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "盤面を埋めよう"
           }
         }
       }
@@ -2178,6 +2246,40 @@
         }
       }
     },
+    "Hold a number to lock it: every empty cell you tap gets that number. Tap it again to unlock.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni premuto un numero per bloccarlo: ogni cella vuota che tocchi riceve quel numero. Toccalo di nuovo per sbloccarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintiens un chiffre pour le verrouiller : chaque case vide que tu touches le reçoit. Touche-le à nouveau pour le déverrouiller."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte eine Zahl gedrückt, um sie zu sperren: Jedes leere Feld, auf das du tippst, bekommt diese Zahl. Tippe erneut, um sie zu entsperren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén pulsado un número para bloquearlo: cada casilla vacía que toques recibe ese número. Tócalo otra vez para desbloquearlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数字を長押しすると固定され、タップした空きマスにその数字が入ります。もう一度タップで解除します。"
+          }
+        }
+      }
+    },
     "Home": {
       "localizations": {
         "it": {
@@ -2208,6 +2310,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "ホーム"
+          }
+        }
+      }
+    },
+    "How to play": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come si gioca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment jouer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So wird gespielt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se juega"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遊び方"
           }
         }
       }
@@ -2514,6 +2650,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "固定"
+          }
+        }
+      }
+    },
+    "Lock a number": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocca un numero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouille un chiffre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperre eine Zahl"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquea un número"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数字を固定"
+          }
+        }
+      }
+    },
+    "Logic, not luck": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logica, non fortuna"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La logique, pas la chance"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logik statt Glück"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lógica, no suerte"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運ではなく論理"
           }
         }
       }
@@ -2956,6 +3160,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "新しいゲーム"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次へ"
           }
         }
       }
@@ -3606,6 +3844,40 @@
         }
       }
     },
+    "Page %lld of %lld": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagina %1$lld di %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %1$lld sur %2$lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seite %1$lld von %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Página %1$lld de %2$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lldページ中%1$lldページ目"
+          }
+        }
+      }
+    },
     "Pause": {
       "localizations": {
         "it": {
@@ -4010,6 +4282,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "前月"
+          }
+        }
+      }
+    },
+    "Put the numbers 1 to 9 in every row, column and 3×3 box, each one once.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metti i numeri da 1 a 9 in ogni riga, colonna e riquadro 3×3, ognuno una sola volta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place les chiffres de 1 à 9 dans chaque ligne, colonne et carré 3×3, chacun une seule fois."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setze die Zahlen 1 bis 9 in jede Zeile, Spalte und jeden 3×3-Block, jede genau einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon los números del 1 al 9 en cada fila, columna y caja 3×3, cada uno una sola vez."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各行・各列・各3×3ブロックに1〜9の数字を1つずつ入れます。"
+          }
+        }
+      }
+    },
+    "Random level": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livello a caso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveau au hasard"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zufällige Stufe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivel al azar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ランダムなレベル"
           }
         }
       }
@@ -4524,6 +4864,40 @@
         }
       }
     },
+    "Skip": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überspringen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップ"
+          }
+        }
+      }
+    },
     "Solve every daily of a month to earn its trophy.": {
       "localizations": {
         "it": {
@@ -4796,6 +5170,40 @@
         }
       }
     },
+    "Start playing": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia a giocare"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer à jouer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los geht’s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar a jugar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレイを始める"
+          }
+        }
+      }
+    },
     "Stats": {
       "localizations": {
         "it": {
@@ -5030,6 +5438,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "タイム"
+          }
+        }
+      }
+    },
+    "Tap a cell, then a number. Turn on Notes to jot down the numbers a cell could still take.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca una cella, poi un numero. Attiva le Note per segnare i numeri che una cella può ancora avere."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche une case, puis un chiffre. Active les Notes pour noter les chiffres qu’une case peut encore prendre."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf ein Feld, dann auf eine Zahl. Mit Notizen notierst du die Zahlen, die ein Feld noch haben kann."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca una casilla y luego un número. Activa las Notas para apuntar los números que aún puede tener una casilla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マスをタップしてから数字を選びます。メモをオンにすると、そのマスに入り得る数字を書き込めます。"
+          }
+        }
+      }
+    },
+    "Tap, then a number": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca, poi un numero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche, puis un chiffre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen, dann eine Zahl"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca y elige un número"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップして数字を選ぶ"
           }
         }
       }

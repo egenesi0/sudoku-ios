@@ -24,7 +24,7 @@ struct MeView: View {
         }
         .background(Color.appBackground.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(isPresented: $router.showSettings) { SettingsView(app: app) }
+        .navigationDestination(isPresented: $router.showSettings) { SettingsView(app: app, router: router) }
         .animation(.snappy(duration: 0.25), value: levelName)
     }
 

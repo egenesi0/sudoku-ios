@@ -17,6 +17,8 @@ final class Router {
     var playPath: [Int] = []
     /// Settings is open on the Me tab.
     var showSettings = false
+    /// How to play: on first launch, and from Settings.
+    var showOnboarding = !UserDefaults.standard.bool(forKey: "onboarded") && !Launch.isScreenshot
     private(set) var session: PlaySession?
 
     init(app: AppModel) {
@@ -111,9 +113,21 @@ struct RootView: View {
         .tint(.accentColor)
         .preferredColorScheme(appearance == "light" ? .light : appearance == "dark" ? .dark : nil)
         .onOpenURL { router.handle($0) }
+        .fullScreenCover(isPresented: $router.showOnboarding) {
+            OnboardingView {
+                if !Launch.isScreenshot { UserDefaults.standard.set(true, forKey: "onboarded") }
+                router.showOnboarding = false
+            }
+        }
+        .onChange(of: QuickActions.shared.pending, initial: true) { _, url in
+            guard let url else { return }
+            QuickActions.shared.pending = nil
+            router.handle(url)
+        }
         .task { Launch.apply(to: router) }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active && !Launch.isScreenshot { app.rescheduleReminders() }
+            if phase == .background { QuickActions.update(resumable: app.resumable != nil) }
         }
     }
 }
