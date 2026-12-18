@@ -16,6 +16,12 @@ struct HintSheet: View {
                     Text(title).font(.syne(.extraBold, size: 26, relativeTo: .title2))
                 }
                 Spacer()
+                if let h = session.hint, h.cell >= 0, h.kind != .wrong {
+                    Button("Replay", systemImage: "arrow.counterclockwise") { session.replayHint() }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.circle)
+                }
                 Button("Close", systemImage: "xmark") { dismiss() }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.glass)

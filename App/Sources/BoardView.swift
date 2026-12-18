@@ -66,9 +66,12 @@ private struct CellView: View {
                     .font(.syneFixed(game.isGiven(index) ? .bold : .semiBold, size: size * 0.5))
                     .foregroundStyle(foreground)
             } else if notes != 0 {
-                NotesView(mask: notes, size: size, highlight: highlightDigit, struck: struckNotes)
+                NotesView(mask: notes, size: size, highlight: highlightDigit, gold: session.hintAnswer(index),
+                          struck: struckNotes, strikes: index == session.hintPlay.target ? session.hintPlay.strikes : [:],
+                          playID: session.hintPlay.id)
             }
         }
+        .modifier(HintEffect(play: session.hintPlay, index: index, reduceMotion: reduceMotion))
         .scaleEffect(scale)
         .contentShape(.rect)
         .onChange(of: session.pulse.id) { _, _ in
@@ -85,17 +88,17 @@ private struct CellView: View {
         .accessibilityAction { session.tap(index) }
     }
 
-    /// While a hint is explained, the target shows the candidates the solver had.
+    /// While a hint is explained, the target (and the cells of a hidden single's unit that lost
+    /// the digit) show what the solver knew; see `PlaySession.hintNotes`.
     private var notes: Int {
-        if let h = session.hint, h.cell == index, h.kind != .wrong, h.kind != .notes, !h.marks.isEmpty {
-            return h.marks[index]
-        }
-        return game.notes[index]
+        let h = session.hintNotes(index)
+        return h != 0 ? h : game.notes[index]
     }
 
+    /// Notes ruled out by the hint: shown, but struck through.
     private var struckNotes: Int {
-        guard let h = session.hint, h.cell == index, h.kind == .naked || h.kind == .advanced else { return 0 }
-        return notes & ~bit(h.digit)
+        guard session.hintNotes(index) != 0 else { return 0 }
+        return notes & ~session.hintAnswer(index)
     }
 
     private var highlightDigit: Int {
@@ -120,7 +123,8 @@ private struct CellView: View {
         let v = game.values[index]
         let digit = highlightDigit
         if digit != 0 && v == digit && (s.highlightSame || session.lockedDigit != 0) { return .accentSoft }
-        if let sel = session.selected, s.highlightArea, sel != index,
+        // while a hint is up, its gold explanation is the only region highlight
+        if session.hint == nil, let sel = session.selected, s.highlightArea, sel != index,
            rowOf[sel] == rowOf[index] || colOf[sel] == colOf[index] || boxOf[sel] == boxOf[index] {
             return .primary.opacity(0.05)
         }
@@ -148,7 +152,13 @@ private struct NotesView: View {
     var mask: Int
     var size: CGFloat
     var highlight: Int
+    /// Notes in gold: the hint's answer.
+    var gold: Int = 0
     var struck: Int
+    /// When each struck note falls away during the hint's explanation, by digit.
+    var strikes: [Int: Double] = [:]
+    var playID = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Grid(horizontalSpacing: 0, verticalSpacing: 0) {
@@ -156,14 +166,83 @@ private struct NotesView: View {
                 GridRow {
                     ForEach(1...3, id: \.self) { c in
                         let d = r * 3 + c
+                        let isGold = gold & bit(d) != 0
+                        let isStruck = struck & bit(d) != 0
                         Text(mask & bit(d) != 0 ? "\(d)" : " ")
-                            .font(.system(size: size * 0.22, weight: d == highlight ? .bold : .medium).monospacedDigit())
-                            .strikethrough(struck & bit(d) != 0)
-                            .foregroundStyle(d == highlight ? Color.accentColor : Color.textSecondary)
-                            .opacity(struck & bit(d) != 0 ? 0.45 : 1)
+                            .font(.system(size: size * (isGold ? 0.26 : 0.22), weight: isGold || d == highlight ? .bold : .medium).monospacedDigit())
+                            .strikethrough(isStruck)
+                            .foregroundStyle(isGold ? Color.gold : d == highlight ? Color.accentColor : Color.textSecondary)
+                            .opacity(isStruck ? 0.45 : 1)
                             .frame(width: size / 3.4, height: size / 3.4)
+                            .keyframeAnimator(initialValue: 1.0, trigger: reduceMotion ? 0 : (strikes[d] != nil ? playID : 0)) { content, k in
+                                content.scaleEffect(k)
+                            } keyframes: { _ in
+                                // note-out: held, then pops up and settles, struck
+                                LinearKeyframe(1.0, duration: strikes[d] ?? 0)
+                                LinearKeyframe(strikes[d] != nil ? 1.35 : 1, duration: 0.06)
+                                SpringKeyframe(1.0, duration: 0.34)
+                            }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// The hint's explanation on one cell (game.js playHint and the hint-* keyframes in its CSS):
+/// a gold sweep, a fade for a cell that lost the digit, a gold ring for a cell that decides it,
+/// and a pulse on the target. Each waits for its turn in `PlaySession.HintPlay`.
+private struct HintEffect: ViewModifier {
+    var play: PlaySession.HintPlay
+    var index: Int
+    var reduceMotion: Bool
+
+    struct FX {
+        var glow = 0.0
+        var dim = 1.0
+        var ring = 0.0
+        var scale = 1.0
+    }
+
+    func body(content: Content) -> some View {
+        let sweep = play.sweep[index]
+        let lost = play.lost[index]
+        let reason = play.reasons[index]
+        let isTarget = play.target == index
+        let involved = sweep != nil || isTarget
+        content.keyframeAnimator(initialValue: FX(), trigger: reduceMotion || !involved ? 0 : play.id) { view, fx in
+            view
+                .overlay(Rectangle().fill(Color.gold.opacity(0.35 * fx.glow)).allowsHitTesting(false))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6).strokeBorder(Color.gold, lineWidth: 2)
+                        .padding(1).opacity(fx.ring).allowsHitTesting(false)
+                )
+                .opacity(fx.dim)
+                .scaleEffect(fx.scale)
+        } keyframes: { _ in
+            // hint-sweep: 0.4 s, peak at 40%
+            KeyframeTrack(\.glow) {
+                LinearKeyframe(0, duration: sweep ?? 0)
+                LinearKeyframe(sweep != nil ? 1 : 0, duration: 0.16)
+                LinearKeyframe(0, duration: 0.24)
+            }
+            // hint-lost: 0.5 s, down to 0.4 at half way
+            KeyframeTrack(\.dim) {
+                LinearKeyframe(1, duration: lost ?? 0)
+                LinearKeyframe(lost != nil ? 0.4 : 1, duration: 0.25)
+                LinearKeyframe(1, duration: 0.25)
+            }
+            // hint-reason: 0.5 s, gold ring at half way
+            KeyframeTrack(\.ring) {
+                LinearKeyframe(0, duration: reason ?? 0)
+                LinearKeyframe(reason != nil ? 1 : 0, duration: 0.25)
+                LinearKeyframe(0, duration: 0.25)
+            }
+            // hint-reason scales to 1.04; the target's hl-pulse to 1.06 at 40% of 0.5 s
+            KeyframeTrack(\.scale) {
+                LinearKeyframe(1, duration: isTarget ? play.pulse : (reason ?? 0))
+                LinearKeyframe(isTarget ? 1.06 : reason != nil ? 1.04 : 1, duration: isTarget ? 0.2 : 0.25)
+                SpringKeyframe(1, duration: isTarget ? 0.3 : 0.25)
             }
         }
     }

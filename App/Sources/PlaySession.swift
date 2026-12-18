@@ -30,6 +30,22 @@ final class PlaySession {
 
     enum PulseKind { case place, wrong, wave, hint }
 
+    /// The hint's explanation played on the board, as playHint in game.js: the target's row,
+    /// column and box (a hidden single: its one unit) are swept in turn, the cells that lost the
+    /// digit fade, the cells that decide it light up one at a time, the target's ruled-out notes
+    /// fall away and the target pulses. Delays in seconds from the start; `id` restarts it.
+    struct HintPlay: Equatable {
+        var id = 0
+        var sweep: [Int: Double] = [:]
+        var lost: [Int: Double] = [:]
+        var reasons: [Int: Double] = [:]
+        /// Delay of each struck note of the target, by digit.
+        var strikes: [Int: Double] = [:]
+        var pulse: Double = 0
+        var target = -1
+    }
+    private(set) var hintPlay = HintPlay()
+
     private var clock: Task<Void, Never>?
     private var visible = false
 
@@ -105,6 +121,8 @@ final class PlaySession {
     }
 
     private func setLock(_ d: Int) {
+        // a finished number can't be locked
+        let d = d != 0 && game.remaining(d) == 0 ? 0 : d
         if d != lockedDigit { selected = nil }
         lockedDigit = d
         if d != 0 { Feedback.shared.play(.select) }
@@ -141,8 +159,12 @@ final class PlaySession {
             animate([i], .wrong)
             if lost { lose() }
         case .placed(let gained, let units, let solved):
-            // the number is in: let go of the cell so its highlights don't linger
-            if selected == i && lockedDigit == 0 { selected = nil }
+            // With a locked number, let go of the cell once its number is in, and unlock the
+            // number once all nine are placed. A cell selected by hand stays selected.
+            if lockedDigit != 0 {
+                if selected == i { selected = nil }
+                if game.remaining(lockedDigit) == 0 { lockedDigit = 0 }
+            }
             if gained > 0 { floatingScore = (i, gained, (floatingScore?.id ?? 0) + 1) }
             if solved {
                 finishWin(last: i)
@@ -195,6 +217,7 @@ final class PlaySession {
         guard game.isActive else { return }
         if let h = hint, h.kind != .wrong, h.cell >= 0 || h.fill {
             showHintSheet = true
+            replayHint(after: 0.35)
             return
         }
         guard game.hints > 0 else {
@@ -211,6 +234,54 @@ final class PlaySession {
             save()
         }
         showHintSheet = true
+        // the board explanation starts once the sheet is up
+        replayHint(after: 0.35)
+    }
+
+    /// Plays the hint's explanation on the board again (the sheet's replay button).
+    func replayHint(after lead: Double = 0) {
+        guard let h = hint, h.cell >= 0, h.kind != .wrong, h.kind != .notes else { return }
+        let sweepStep = 0.045, reasonStep = 0.17, noteStep = 0.09
+        let cellUnits: [Int] = h.unit.map { [$0] } ?? [rowOf[h.cell], 9 + colOf[h.cell], 18 + boxOf[h.cell]]
+        var play = HintPlay(id: hintPlay.id + 1, target: h.cell)
+        var seen: Set<Int> = [h.cell]
+        var lost: [Int] = [], reasons: [Int] = []
+        var k = 0
+        for u in cellUnits {
+            for i in SudokuEngine.units[u] where !seen.contains(i) {
+                seen.insert(i)
+                play.sweep[i] = lead + Double(k) * sweepStep
+                if h.region.contains(i) { lost.append(i) }
+                if h.blockers.contains(i) { reasons.append(i) }
+                k += 1
+            }
+        }
+        var t = lead + Double(k) * sweepStep + 0.1
+        for (n, i) in lost.enumerated() { play.lost[i] = t + Double(n) * reasonStep }
+        t += Double(lost.count) * reasonStep
+        for (n, i) in reasons.enumerated() { play.reasons[i] = t + Double(n) * reasonStep }
+        t += Double(reasons.count) * reasonStep
+        let struck = (1...9).filter { hintNotes(h.cell) & bit($0) != 0 && hintAnswer(h.cell) & bit($0) == 0 }
+        for (n, d) in struck.enumerated() { play.strikes[d] = t + Double(n) * noteStep }
+        t += Double(struck.count) * noteStep
+        play.pulse = t
+        hintPlay = play
+    }
+
+    /// During a hint, the notes a cell shows (game.js renderBoard): a naked single's target shows
+    /// all nine, a hidden single's target only its digit, and an empty cell of the hidden
+    /// single's unit that lost the digit shows just that digit, struck. 0 = the cell's own notes.
+    func hintNotes(_ i: Int) -> Int {
+        guard let h = hint, h.cell >= 0, h.kind != .wrong, h.kind != .notes, game.values[i] == 0 else { return 0 }
+        if i == h.cell { return h.unit != nil ? bit(h.digit) : 0x1ff }
+        if h.region.contains(i) { return bit(h.digit) }
+        return 0
+    }
+
+    /// The notes shown in gold during a hint: the candidates the solver had for the target.
+    func hintAnswer(_ i: Int) -> Int {
+        guard let h = hint, i == h.cell, h.kind != .wrong, h.kind != .notes, h.marks.indices.contains(i) else { return 0 }
+        return h.marks[i]
     }
 
     /// "Show cell": close the sheet and leave the explanation on the board.
