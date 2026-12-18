@@ -12,7 +12,7 @@ struct SettingsView: View {
     @AppStorage("appearance") private var appearance = "system"
     @State private var notificationsAllowed: Bool?
     @State private var askReminder = false
-    @State private var showTips = false
+    @State private var showTips = Launch.screen == "tips"
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase

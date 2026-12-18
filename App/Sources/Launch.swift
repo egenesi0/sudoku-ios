@@ -53,7 +53,7 @@ enum Launch {
             router.app.demoRecords(level: level)
             UserDefaults.standard.set(level.rawValue, forKey: "me.level")
             router.tab = .me
-        case "settings":
+        case "settings", "tips":
             router.tab = .me
             router.showSettings = true
         default:

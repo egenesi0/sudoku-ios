@@ -94,19 +94,19 @@ struct TipJarSheet: View {
                         } label: {
                             Group {
                                 if jar.buying == row.id { ProgressView() }
-                                else { Text(product?.displayPrice ?? "–") }
+                                else { Text(product?.displayPrice ?? demoPrice(row.id)) }
                             }
                             .font(.headline.monospacedDigit())
                             .frame(minWidth: 64, minHeight: 30)
                         }
                         .buttonStyle(.glassProminent)
-                        .disabled(product == nil || jar.buying != nil)
+                        .disabled((product == nil && !Self.demo) || jar.buying != nil)
                     }
                     .padding(14)
                     .background(Color.card2, in: .rect(cornerRadius: 20))
                 }
             }
-            if !jar.loading && jar.products.isEmpty {
+            if !jar.loading && jar.products.isEmpty && !Self.demo {
                 Text("Tips aren't available right now. Try again later.")
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
@@ -131,6 +131,14 @@ struct TipJarSheet: View {
         .task { await jar.load() }
         .presentationDetents([.medium, .large])
         .presentationCornerRadius(32)
+    }
+
+    /// Screenshots (-screen tips) run without the App Store, so they show sample prices.
+    private static var demo: Bool { Launch.screen == "tips" }
+
+    private func demoPrice(_ id: String) -> String {
+        guard Self.demo, let i = TipJar.ids.firstIndex(of: id) else { return "–" }
+        return ["0,99 €", "2,99 €", "4,99 €"][i]
     }
 }
 

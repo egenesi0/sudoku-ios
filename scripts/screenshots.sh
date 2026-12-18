@@ -76,6 +76,7 @@ shots=(
   "7-me|-screen me -level hard"
   "8-settings|-screen settings"
   "9-onboarding|-screen onboarding"
+  "10-tips|-screen tips"
 )
 
 # The main set on a 6.3" Pro, light and dark.
