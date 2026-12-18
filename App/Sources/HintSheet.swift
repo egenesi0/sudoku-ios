@@ -10,17 +10,24 @@ struct HintSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Eyebrow(eyebrow, color: .gold)
-                    Text(title).font(.syne(.extraBold, size: 26, relativeTo: .title2))
-                }
+            HStack(alignment: .center) {
+                Eyebrow(eyebrow, color: .gold)
                 Spacer()
+                if let h = session.hint, h.cell >= 0, h.kind != .wrong {
+                    Button("Replay", systemImage: "arrow.counterclockwise") { session.replayHint() }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.circle)
+                }
                 Button("Close", systemImage: "xmark") { dismiss() }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)
             }
+            Text(title)
+                .font(.syne(.extraBold, size: 26, relativeTo: .title2))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             if let h = session.hint, h.cell >= 0 {
                 Text("Row \(rowOf[h.cell] + 1) · Column \(colOf[h.cell] + 1)")
                     .font(.subheadline.weight(.semibold))
