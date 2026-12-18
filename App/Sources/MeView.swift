@@ -32,6 +32,7 @@ struct MeView: View {
         HStack(alignment: .center) {
             Text("Stats")
                 .font(.syne(.extraBold, size: 44, relativeTo: .largeTitle))
+                    .lineLimit(1).minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             Menu {

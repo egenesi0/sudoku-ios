@@ -60,6 +60,7 @@ struct Eyebrow: View {
         self.color = color
     }
 
+    @_disfavoredOverload
     init<S: StringProtocol>(_ text: S, color: Color = .accentColor) {
         self.text = Text(text)
         self.color = color

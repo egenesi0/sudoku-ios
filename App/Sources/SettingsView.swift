@@ -29,6 +29,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Settings")
                     .font(.syne(.extraBold, size: 44, relativeTo: .largeTitle))
+                    .lineLimit(1).minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, 8)
 

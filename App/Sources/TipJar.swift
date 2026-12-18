@@ -68,7 +68,8 @@ struct TipJarSheet: View {
             HStack(alignment: .top) {
                 Text("Support the\ndevelopment")
                     .font(.syne(.extraBold, size: 30, relativeTo: .title))
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
                 Spacer()
                 Button("Close", systemImage: "xmark") { dismiss() }
                     .labelStyle(.iconOnly)
@@ -129,7 +130,7 @@ struct TipJarSheet: View {
         .padding(20)
         .animation(.snappy, value: jar.count)
         .task { await jar.load() }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.fraction(0.8), .large])
         .presentationCornerRadius(32)
     }
 

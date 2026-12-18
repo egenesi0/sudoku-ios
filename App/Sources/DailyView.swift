@@ -18,6 +18,7 @@ struct DailyView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Daily")
                     .font(.syne(.extraBold, size: 44, relativeTo: .largeTitle))
+                    .lineLimit(1).minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 8)
                 calendar
