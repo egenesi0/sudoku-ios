@@ -42,9 +42,14 @@ final class AppModel {
     var todaysDaily: DailyResult? { records.daily[today] }
 
     /// Starting this would throw away a game in progress.
-    func wouldReplace(daily: Bool = false) -> Bool {
+    func wouldReplace(daily: Bool = false, date: String? = nil) -> Bool {
         guard let g = game, g.isInProgress, !g.lost else { return false }
-        return !(daily && g.mode == .daily && g.date == today)
+        return !(daily && g.mode == .daily && g.date == (date ?? today))
+    }
+
+    /// The daily of that day still being played, if any.
+    func dailyInProgress(_ date: String) -> Game? {
+        game.flatMap { $0.mode == .daily && $0.date == date && !$0.isOver ? $0 : nil }
     }
 
     /// Starts a classic game. A game in progress counts as quit (its streak ends).
@@ -59,7 +64,7 @@ final class AppModel {
     /// Continues today's daily, or starts it.
     func startDaily(_ date: String? = nil) {
         let key = date ?? today
-        if let g = game, g.mode == .daily, g.date == key, !g.won { return }
+        if let g = game, g.mode == .daily, g.date == key, !g.isOver { return }
         guard let g = Game.daily(key) else { return }
         finishCurrent()
         records.started(g.level)
@@ -90,6 +95,7 @@ final class AppModel {
     func booked(win g: Game, bonus: WinBonus) -> WinSummary {
         let summary = records.won(g, bonus: bonus, today: today)
         saveRecords()
+        if g.mode == .daily { rescheduleReminders() }
         update(nil)
         return summary
     }
@@ -100,6 +106,42 @@ final class AppModel {
         records.ended(g, .lost, today: today)
         saveRecords()
         update(nil)
+    }
+
+    /// Schedules the daily reminders again, skipping the days already solved.
+    func rescheduleReminders() {
+        let solved = Set(records.daily.keys)
+        Task { await Reminders.reschedule(solved: solved) }
+    }
+
+    /// Made-up stats, history and dailies for the screenshots (Launch).
+    func demoRecords(level: Level) {
+        var s = LevelStats()
+        s.started = 23; s.won = 18; s.perfect = 6
+        s.bestTime = 11 * 60 + 4; s.bestDate = DateKey.string(for: Calendar.current.date(byAdding: .day, value: -20, to: .now)!)
+        s.totalTime = 18 * (14 * 60 + 37); s.streak = 4; s.bestStreak = 7; s.bestScore = 1860
+        records[level] = s
+        let times = [820, 690, 1010, 760, 905, 0, 730, 1090, 650, 840]
+        records.history = times.enumerated().map { k, t in
+            HistoryEntry(d: DateKey.string(for: Calendar.current.date(byAdding: .day, value: k - 10, to: .now)!),
+                         lv: level, t: t == 0 ? 400 : t, s: 1200, m: t == 0 ? 3 : 0, r: t == 0 ? .lost : .won, daily: nil)
+        }
+        let cal = Calendar.current
+        let day = cal.component(.day, from: .now)
+        for k in 1..<day where k % 4 != 0 {
+            let d = cal.date(byAdding: .day, value: -k, to: .now)!
+            let key = DateKey.string(for: d)
+            records.daily[key] = DailyResult(time: 600 + k * 7, score: 1500, level: Daily.level(for: key) ?? .easy)
+        }
+        // last month all solved, for a trophy
+        if let lastMonth = cal.date(byAdding: .month, value: -1, to: .now),
+           let first = cal.date(from: cal.dateComponents([.year, .month], from: lastMonth)),
+           let n = cal.range(of: .day, in: .month, for: first)?.count {
+            for k in 0..<n {
+                let key = DateKey.string(for: cal.date(byAdding: .day, value: k, to: first)!)
+                records.daily[key] = DailyResult(time: 700, score: 1400, level: Daily.level(for: key) ?? .easy)
+            }
+        }
     }
 
     // MARK: Storage

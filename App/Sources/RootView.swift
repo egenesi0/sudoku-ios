@@ -15,6 +15,8 @@ final class Router {
     var tab: AppTab = .play
     /// The Play tab's navigation path: empty = Home, one entry = the play screen.
     var playPath: [Int] = []
+    /// Settings is open on the Me tab.
+    var showSettings = false
     private(set) var session: PlaySession?
 
     init(app: AppModel) {
@@ -32,8 +34,9 @@ final class Router {
         if let g = app.game { open(g) }
     }
 
-    func playDaily() {
-        app.startDaily()
+    /// Today's daily, or another day's from the calendar.
+    func playDaily(_ date: String? = nil) {
+        app.startDaily(date)
         if let g = app.game { open(g) }
     }
 
@@ -72,6 +75,8 @@ final class Router {
 struct RootView: View {
     @State private var app: AppModel
     @State private var router: Router
+    @AppStorage("appearance") private var appearance = "system"
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let app = AppModel(defaults: Launch.isScreenshot ? Launch.screenshotDefaults : .standard)
@@ -99,12 +104,16 @@ struct RootView: View {
             }
             Tab("Me", systemImage: "person.crop.circle", value: AppTab.me) {
                 NavigationStack {
-                    MeView(app: app)
+                    MeView(app: app, router: router)
                 }
             }
         }
         .tint(.accentColor)
+        .preferredColorScheme(appearance == "light" ? .light : appearance == "dark" ? .dark : nil)
         .onOpenURL { router.handle($0) }
         .task { Launch.apply(to: router) }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active && !Launch.isScreenshot { app.rescheduleReminders() }
+        }
     }
 }

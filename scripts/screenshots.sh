@@ -73,7 +73,8 @@ shots=(
   "4-win|-screen win -level hard -seed 3"
   "5-over|-screen over -level hard -seed 3 -demoMoves 40"
   "6-daily|-screen daily"
-  "7-me|-screen me"
+  "7-me|-screen me -level hard"
+  "8-settings|-screen settings"
 )
 
 # The main set on a 6.3" Pro, light and dark.

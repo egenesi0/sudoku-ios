@@ -1,0 +1,264 @@
+import StoreKit
+import SwiftUI
+import SudokuGame
+
+/// Settings (mockups ios-7 and ios-14): the daily reminder, the game rules, feel, and more.
+/// Every row has a line icon in an accent square; switches are accent-tinted.
+struct SettingsView: View {
+    @Bindable var app: AppModel
+    @AppStorage(Reminders.enabledKey) private var reminderOn = false
+    @AppStorage(Reminders.minutesKey) private var reminderMinutes = Reminders.defaultMinutes
+    @AppStorage("appearance") private var appearance = "system"
+    @State private var notificationsAllowed: Bool?
+    @State private var askReminder = false
+    @State private var showTips = false
+    @Environment(\.requestReview) private var requestReview
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
+
+    private var version: String {
+        let info = Bundle.main.infoDictionary
+        let v = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let b = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(v) (\(b))"
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Settings")
+                    .font(.syne(.extraBold, size: 44, relativeTo: .largeTitle))
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, 8)
+
+                section("Reminder") {
+                    toggleRow("bell", "Daily reminder", "A nudge for the daily puzzle", isOn: Binding(
+                        get: { reminderOn },
+                        set: { on in
+                            if on { askReminder = true } else { reminderOn = false; app.rescheduleReminders() }
+                        }))
+                    if reminderOn {
+                        Divider().overlay(Color.line)
+                        row("clock", "Time") {
+                            DatePicker("Time", selection: timeBinding, displayedComponents: .hourAndMinute)
+                                .labelsHidden()
+                        }
+                    }
+                }
+                if reminderOn && notificationsAllowed == false {
+                    HStack(spacing: 4) {
+                        Text("Notifications are off for Sudoku.")
+                        Button("Open Settings") { openSettings() }
+                            .buttonStyle(.borderless)
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(Color.textSecondary)
+                    .padding(.horizontal, 6)
+                }
+
+                section("Game") {
+                    toggleRow("checkmark.circle", "Show mistakes", "Wrong numbers turn red", isOn: $app.settings.autoCheck)
+                    divider
+                    toggleRow("exclamationmark.circle", "Mistake limit", "Game over after 3", isOn: $app.settings.mistakeLimit)
+                        .disabled(!app.settings.autoCheck)
+                    divider
+                    toggleRow("eye", "Highlight area", "Row, column and box", isOn: $app.settings.highlightArea)
+                    divider
+                    toggleRow("square.on.square", "Highlight same numbers", nil, isOn: $app.settings.highlightSame)
+                    divider
+                    toggleRow("exclamationmark.triangle", "Highlight clashes", "Same number twice in a unit", isOn: $app.settings.highlightDup)
+                    divider
+                    toggleRow("eraser", "Auto-remove notes", "When a number goes in", isOn: $app.settings.autoNotes)
+                    divider
+                    toggleRow("timer", "Timer", nil, isOn: $app.settings.timer)
+                }
+
+                section("Feel") {
+                    toggleRow("waveform", "Sound effects", nil, isOn: $app.settings.sound)
+                    divider
+                    toggleRow("iphone.radiowaves.left.and.right", "Haptics", nil, isOn: $app.settings.haptics)
+                    divider
+                    row("moon", "Appearance") {
+                        Menu {
+                            Picker("Appearance", selection: $appearance) {
+                                Text("System").tag("system")
+                                Text("Light").tag("light")
+                                Text("Dark").tag("dark")
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(appearanceTitle)
+                                Image(systemName: "chevron.up.chevron.down").font(.caption)
+                            }
+                            .foregroundStyle(Color.textSecondary)
+                        }
+                    }
+                    divider
+                    Button { openSettings() } label: {
+                        rowContent("globe", "Language", "Opens Sudoku in the Settings app") {
+                            HStack(spacing: 4) {
+                                Text(currentLanguage)
+                                Image(systemName: "arrow.up.forward.square").font(.caption)
+                            }
+                            .foregroundStyle(Color.textSecondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                section("More") {
+                    Button { showTips = true } label: {
+                        rowContent("cup.and.saucer", "Support Sudoku", "Leave a tip") {
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.textSecondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    divider
+                    Button { requestReview() } label: {
+                        rowContent("star", "Rate on the App Store", nil) {
+                            Image(systemName: "arrow.up.forward.square").font(.footnote).foregroundStyle(Color.textSecondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    divider
+                    Link(destination: URL(string: "https://sudoku.egenesio.com")!) {
+                        rowContent("safari", "Play on the web", nil) {
+                            Image(systemName: "arrow.up.forward.square").font(.footnote).foregroundStyle(Color.textSecondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Text("Version \(version)")
+                    .font(.footnote)
+                    .foregroundStyle(Color.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 12)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .background(Color.appBackground.ignoresSafeArea())
+        .navigationBarTitleDisplayMode(.inline)
+        .tint(.accentColor)
+        .sheet(isPresented: $askReminder) {
+            ReminderAsk(time: Reminders.timeText(reminderMinutes)) {
+                askReminder = false
+                Task {
+                    let allowed = await Reminders.requestPermission()
+                    notificationsAllowed = allowed
+                    reminderOn = true
+                    app.rescheduleReminders()
+                }
+            } onCancel: {
+                askReminder = false
+            }
+            .presentationDetents([.height(360)])
+            .presentationCornerRadius(32)
+        }
+        .sheet(isPresented: $showTips) { TipJarSheet() }
+        .task(id: scenePhase) { notificationsAllowed = await Reminders.authorization() }
+    }
+
+    // MARK: Rows
+
+    private var divider: some View { Divider().overlay(Color.line).padding(.leading, 66) }
+
+    private func section(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.caption.weight(.bold)).tracking(2)
+                .textCase(.uppercase)
+                .foregroundStyle(Color.accentColor)
+                .padding(.horizontal, 6)
+                .padding(.top, 14)
+            VStack(spacing: 0) { content() }
+                .background(Color.card, in: .rect(cornerRadius: 24))
+        }
+    }
+
+    private func rowContent(_ icon: String, _ title: LocalizedStringKey, _ note: LocalizedStringKey?,
+                            @ViewBuilder trailing: () -> some View) -> some View {
+        HStack(spacing: 14) {
+            IconTile(systemName: icon, size: 36)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.body)
+                if let note { Text(note).font(.footnote).foregroundStyle(Color.textSecondary) }
+            }
+            Spacer(minLength: 8)
+            trailing()
+        }
+        .padding(.horizontal, 16)
+        .frame(minHeight: 60)
+        .contentShape(.rect)
+    }
+
+    private func row(_ icon: String, _ title: LocalizedStringKey, @ViewBuilder trailing: () -> some View) -> some View {
+        rowContent(icon, title, nil, trailing: trailing)
+    }
+
+    private func toggleRow(_ icon: String, _ title: LocalizedStringKey, _ note: LocalizedStringKey?, isOn: Binding<Bool>) -> some View {
+        rowContent(icon, title, note) {
+            Toggle("", isOn: isOn).labelsHidden()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var timeBinding: Binding<Date> {
+        Binding {
+            Calendar.current.date(bySettingHour: reminderMinutes / 60, minute: reminderMinutes % 60, second: 0, of: .now) ?? .now
+        } set: { d in
+            let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+            reminderMinutes = (c.hour ?? 20) * 60 + (c.minute ?? 30)
+            app.rescheduleReminders()
+        }
+    }
+
+    private var appearanceTitle: LocalizedStringKey {
+        switch appearance {
+        case "light": "Light"
+        case "dark": "Dark"
+        default: "System"
+        }
+    }
+
+    private var currentLanguage: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        return Locale.current.localizedString(forLanguageCode: code)?.capitalized(with: .current) ?? code
+    }
+
+    private func openSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+    }
+}
+
+/// "A daily nudge?" (mockup ios-13): says what the reminder does before iOS asks for permission.
+private struct ReminderAsk: View {
+    var time: String
+    var onContinue: () -> Void
+    var onCancel: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            IconTile(systemName: "bell", size: 56)
+            Text("A daily nudge?")
+                .font(.syne(.extraBold, size: 30, relativeTo: .title))
+            Text("Once a day at \(time), only if you haven't played the daily puzzle yet. Next, iOS asks if Sudoku may send notifications.")
+                .font(.subheadline)
+                .foregroundStyle(Color.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            VStack(spacing: 10) {
+                Button(action: onContinue) {
+                    Text("Continue").font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+                }
+                .buttonStyle(.glassProminent)
+                Button(action: onCancel) {
+                    Text("Not now").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.glass)
+            }
+        }
+        .padding(24)
+    }
+}

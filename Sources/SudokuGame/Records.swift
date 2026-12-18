@@ -47,6 +47,10 @@ public struct HistoryEntry: Codable, Equatable, Sendable {
     public var m: Int
     public var r: GameResult
     public var daily: Bool?
+
+    public init(d: String, lv: Level, t: Int, s: Int, m: Int, r: GameResult, daily: Bool? = nil) {
+        self.d = d; self.lv = lv; self.t = t; self.s = s; self.m = m; self.r = r; self.daily = daily
+    }
 }
 
 /// A solved daily: { time, score, level }.
@@ -54,6 +58,10 @@ public struct DailyResult: Codable, Equatable, Sendable {
     public var time: Int
     public var score: Int
     public var level: Level
+
+    public init(time: Int, score: Int, level: Level) {
+        self.time = time; self.score = score; self.level = level
+    }
 }
 
 /// What a win changed, for the win screen.
