@@ -3,7 +3,16 @@ import SudokuEngine
 import SudokuGame
 
 extension Level {
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .easy: String(localized: "Easy")
+        case .medium: String(localized: "Medium")
+        case .hard: String(localized: "Hard")
+        case .expert: String(localized: "Expert")
+        case .master: String(localized: "Master")
+        case .extreme: String(localized: "Extreme")
+        }
+    }
 }
 
 /// The play screen (mockup ios-2-play): level and points in the navigation bar with pause and a
@@ -35,7 +44,7 @@ struct PlayScreen: View {
         .padding(.horizontal, 16)
         .padding(.top, 4)
         .background(Color.appBackground.ignoresSafeArea())
-        .navigationTitle(game.mode == .daily ? "Daily · \(game.level.title)" : game.level.title)
+        .navigationTitle(game.mode == .daily ? String(localized: "Daily · \(game.level.title)") : game.level.title)
         .navigationSubtitle("\(formatNumber(game.score)) pts")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
@@ -115,7 +124,7 @@ private struct Chips: View {
                 .padding(.horizontal, 14).frame(height: 36)
                 .background(g.mistakes > 0 ? Color.dangerSoft : Color.card, in: .rect(cornerRadius: 12))
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Mistakes \(g.mistakes)" + (s.mistakeLimit ? " of \(GameRules.maxMistakes)" : ""))
+                .accessibilityLabel(s.mistakeLimit ? Text("Mistakes \(g.mistakes) of \(GameRules.maxMistakes)") : Text("Mistakes \(g.mistakes)"))
             }
             Spacer()
             if s.timer {
@@ -168,7 +177,7 @@ private struct ToolRow: View {
 }
 
 private struct ToolButton: View {
-    var title: String
+    var title: LocalizedStringKey
     var icon: String
     var on = false
     var badge: Int?

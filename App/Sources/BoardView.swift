@@ -107,9 +107,9 @@ private struct CellView: View {
 
     private var accessibilityValue: String {
         let v = game.values[index]
-        if v == 0 { return game.notes[index] == 0 ? "empty" : "notes \((1...9).filter { game.hasNote(index, $0) }.map(String.init).joined(separator: " "))" }
-        if game.isGiven(index) { return "\(v), given" }
-        return game.isWrong(index) && session.settings.autoCheck ? "\(v), wrong" : "\(v)"
+        if v == 0 { return game.notes[index] == 0 ? String(localized: "empty") : String(localized: "notes \((1...9).filter { game.hasNote(index, $0) }.map(String.init).joined(separator: " "))") }
+        if game.isGiven(index) { return String(localized: "\(v), given") }
+        return game.isWrong(index) && session.settings.autoCheck ? String(localized: "\(v), wrong") : "\(v)"
     }
 
     private var isHintBlocker: Bool { session.hint?.blockers.contains(index) ?? false }

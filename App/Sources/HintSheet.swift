@@ -69,38 +69,38 @@ struct HintSheet: View {
     }
 
     private var eyebrow: String {
-        guard session.hint != nil else { return "No hints left" }
+        guard session.hint != nil else { return String(localized: "No hints left") }
         let used = GameRules.hintsPerGame - session.hintsLeft
-        return "Hint \(max(used, 1)) of \(GameRules.hintsPerGame)"
+        return String(localized: "Hint \(max(used, 1)) of \(GameRules.hintsPerGame)")
     }
 
     private var title: String {
-        guard let h = session.hint else { return "That's all three" }
+        guard let h = session.hint else { return String(localized: "That's all three") }
         switch h.kind {
-        case .wrong: return "Wrong number"
-        case .naked: return "Naked single"
-        case .hiddenRow, .hiddenCol, .hiddenBox: return "Hidden single"
-        case .advanced: return "Advanced step"
-        case .notes: return "No logical step"
+        case .wrong: return String(localized: "Wrong number")
+        case .naked: return String(localized: "Naked single")
+        case .hiddenRow, .hiddenCol, .hiddenBox: return String(localized: "Hidden single")
+        case .advanced: return String(localized: "Advanced step")
+        case .notes: return String(localized: "No logical step")
         }
     }
 
     /// The web game's hint texts (lang/en.json hint-*).
     private var text: String {
-        guard let h = session.hint else { return "No hints left for this game." }
+        guard let h = session.hint else { return String(localized: "No hints left for this game.") }
         let n = h.digit
-        let legend = " Gold numbers are the reason. Struck-through notes are ruled out."
+        let legend = " " + String(localized: "Gold numbers are the reason. Struck-through notes are ruled out.")
         switch h.kind {
-        case .wrong: return "That number was wrong: the \(n) goes here."
-        case .naked: return "Only \(n) fits in this cell: every other number is already in its row, column or box." + legend
-        case .hiddenRow: return "\(n) can only go in this cell within its row." + legend
-        case .hiddenCol: return "\(n) can only go in this cell within its column." + legend
-        case .hiddenBox: return "\(n) can only go in this cell within its 3×3 box." + legend
-        case .advanced: return "A tricky one: once pairs and pointing numbers rule out other cells, only \(n) fits here." + legend
+        case .wrong: return String(localized: "That number was wrong: the \(n) goes here.")
+        case .naked: return String(localized: "Only \(n) fits in this cell: every other number is already in its row, column or box.") + legend
+        case .hiddenRow: return String(localized: "\(n) can only go in this cell within its row.") + legend
+        case .hiddenCol: return String(localized: "\(n) can only go in this cell within its column.") + legend
+        case .hiddenBox: return String(localized: "\(n) can only go in this cell within its 3×3 box.") + legend
+        case .advanced: return String(localized: "A tricky one: once pairs and pointing numbers rule out other cells, only \(n) fits here.") + legend
         case .notes:
             return h.fill
-                ? "No logical step from here. Fill in notes to see the numbers every empty cell could still take."
-                : "No logical step from here, and the empty cells already show every possible number."
+                ? String(localized: "No logical step from here. Fill in notes to see the numbers every empty cell could still take.")
+                : String(localized: "No logical step from here, and the empty cells already show every possible number.")
         }
     }
 }

@@ -121,7 +121,7 @@ private struct StatsCards: View {
         }
     }
 
-    private func tile(icon: String? = nil, eyebrow: String, value: String, note: Text?, gold: Bool = false) -> some View {
+    private func tile(icon: String? = nil, eyebrow: LocalizedStringKey, value: String, note: Text?, gold: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 if let icon, gold { Image(systemName: icon).font(.caption.weight(.bold)).foregroundStyle(Color.gold) }

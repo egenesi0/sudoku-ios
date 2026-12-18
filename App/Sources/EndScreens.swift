@@ -5,8 +5,8 @@ import SudokuGame
 /// A numbered row of a results list ("01  Points  1,860").
 private struct ResultRow<Value: View>: View {
     var number: Int
-    var title: String
-    var subtitle: String?
+    var title: LocalizedStringKey
+    var subtitle: LocalizedStringKey?
     @ViewBuilder var value: Value
 
     var body: some View {
@@ -44,7 +44,7 @@ private struct ResultList<Content: View>: View {
 }
 
 private struct BigButton: View {
-    var title: String
+    var title: LocalizedStringKey
     var prominent = false
     var action: () -> Void
 
@@ -79,7 +79,7 @@ struct WinScreen: View {
             .buttonBorderShape(.circle)
             .controlSize(.large)
 
-            Eyebrow("Solved · \(game.mode == .daily ? "Daily · " : "")\(game.level.title)")
+            game.mode == .daily ? Eyebrow("Solved · Daily · \(game.level.title)") : Eyebrow("Solved · \(game.level.title)")
                 .padding(.top, 24)
             Text(game.mistakes == 0 ? "Clean solve. Your time is" : "Solved. Your time is")
                 .font(.title3)
@@ -125,7 +125,7 @@ struct WinScreen: View {
     }
 
     private var shareText: String {
-        "I solved a \(game.level.title) Sudoku in \(formatTime(game.time)) with \(game.mistakes) mistakes: \(formatNumber(game.score)) points. https://sudoku.egenesio.com"
+        String(localized: "I solved a \(game.level.title) Sudoku in \(formatTime(game.time)) with \(game.mistakes) mistakes: \(formatNumber(game.score)) points.") + " https://sudoku.egenesio.com"
     }
 }
 

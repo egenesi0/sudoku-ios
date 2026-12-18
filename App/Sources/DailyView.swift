@@ -112,7 +112,7 @@ struct DailyView: View {
         return .open
     }
 
-    private func accessibilityValue(_ key: String) -> String {
+    private func accessibilityValue(_ key: String) -> LocalizedStringKey {
         switch state(of: key) {
         case .solved: "solved"
         case .going: "in progress"

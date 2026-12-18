@@ -52,16 +52,21 @@ extension Font {
 
 /// Small spaced capitals above a title ("CONTINUE", "SOLVED · HARD").
 struct Eyebrow: View {
-    var text: String
+    var text: Text
     var color: Color = .accentColor
 
-    init(_ text: String, color: Color = .accentColor) {
-        self.text = text
+    init(_ key: LocalizedStringKey, color: Color = .accentColor) {
+        self.text = Text(key)
+        self.color = color
+    }
+
+    init<S: StringProtocol>(_ text: S, color: Color = .accentColor) {
+        self.text = Text(text)
         self.color = color
     }
 
     var body: some View {
-        Text(text.uppercased())
+        text.textCase(.uppercase)
             .font(.caption.weight(.semibold))
             .tracking(2)
             .foregroundStyle(color)
