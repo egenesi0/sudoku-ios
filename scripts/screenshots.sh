@@ -73,7 +73,10 @@ shots=(
   "4-win|-screen win -level hard -seed 3"
   "5-over|-screen over -level hard -seed 3 -demoMoves 40"
   "6-daily|-screen daily"
-  "7-me|-screen me"
+  "7-me|-screen me -level hard"
+  "8-settings|-screen settings"
+  "9-onboarding|-screen onboarding"
+  "10-tips|-screen tips"
 )
 
 # The main set on a 6.3" Pro, light and dark.
@@ -85,3 +88,11 @@ shoot "$small" small large dark "$home" "$play"
 shoot "$(simulator 'iPhone \d+ Pro Max')" max large dark "$play"
 # Largest accessibility text size.
 shoot "$(simulator 'iPhone \d+ Pro')" a11y-text accessibility-extra-extra-extra-large dark "$home" "$play"
+# Other languages: German has the longest words, Japanese the other script.
+shoot "$(simulator 'iPhone \d+ Pro')" lang large light \
+  "it-home|-screen home -level medium -seed 7 -demoMoves 20 -AppleLanguages (it) -AppleLocale it_IT" \
+  "de-play|-screen play -level hard -seed 3 -demoMoves 30 -AppleLanguages (de) -AppleLocale de_DE" \
+  "de-settings|-screen settings -AppleLanguages (de) -AppleLocale de_DE" \
+  "ja-hint|-screen hint -level easy -seed 8 -demoMoves 12 -AppleLanguages (ja) -AppleLocale ja_JP" \
+  "fr-me|-screen me -level hard -AppleLanguages (fr) -AppleLocale fr_FR" \
+  "es-daily|-screen daily -AppleLanguages (es) -AppleLocale es_ES"

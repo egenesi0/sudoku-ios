@@ -117,7 +117,9 @@ struct HomeView: View {
     }
 
     private func continueMeta(_ g: Game) -> String {
-        (g.mode == .daily ? "Daily · " : "") + "\(g.level.title) · \(formatTime(g.time))"
+        g.mode == .daily
+            ? String(localized: "Daily · \(g.level.title) · \(formatTime(g.time))")
+            : "\(g.level.title) · \(formatTime(g.time))"
     }
 }
 
