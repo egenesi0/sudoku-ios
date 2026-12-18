@@ -79,8 +79,10 @@ struct WinScreen: View {
             .buttonBorderShape(.circle)
             .controlSize(.large)
 
-            game.mode == .daily ? Eyebrow("Solved · Daily · \(game.level.title)") : Eyebrow("Solved · \(game.level.title)")
-                .padding(.top, 24)
+            Group {
+                if game.mode == .daily { Eyebrow("Solved · Daily · \(game.level.title)") } else { Eyebrow("Solved · \(game.level.title)") }
+            }
+            .padding(.top, 24)
             Text(game.mistakes == 0 ? "Clean solve. Your time is" : "Solved. Your time is")
                 .font(.title3)
                 .foregroundStyle(Color.textSecondary)
