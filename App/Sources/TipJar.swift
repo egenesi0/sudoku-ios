@@ -138,7 +138,7 @@ struct TipJarSheet: View {
 
     private func demoPrice(_ id: String) -> String {
         guard Self.demo, let i = TipJar.ids.firstIndex(of: id) else { return "–" }
-        return ["0,99 €", "2,99 €", "4,99 €"][i]
+        return ["0,99 €", "2,99 €", "6,99 €"][i]
     }
 }
 
