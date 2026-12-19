@@ -21,7 +21,10 @@ struct MeView: View {
     private var stats: [LevelStats] { Level.allCases.map { app.records[$0] } }
     private var won: Int { stats.map(\.won).reduce(0, +) }
     private var started: Int { stats.map(\.started).reduce(0, +) }
-    private var trophies: Int { Trophies.earned(app.records.daily).count }
+    /// Daily months plus unlocked levels, as Android counts them.
+    private var trophies: Int {
+        Trophies.earned(app.records.daily).count + Unlocks.lockable.filter { app.records.trophies[$0.rawValue] != nil }.count
+    }
     private var gameCenter: GameCenter { .shared }
     /// Game Center's count once it has said, else what the records show.
     private var achievementsDone: Int {
@@ -53,7 +56,7 @@ struct MeView: View {
                     }
                 }
                 NavigationLink(value: MePage.trophies) {
-                    MeRow(icon: "trophy", title: "Trophies", note: "Solve every daily of a month") {
+                    MeRow(icon: "trophy", title: "Trophies", note: "Unlock levels, solve every daily of a month") {
                         Text(verbatim: "\(trophies)")
                     }
                 }
@@ -134,7 +137,7 @@ struct MeView: View {
         .navigationDestination(for: MePage.self) { page in
             switch page {
             case .stats: StatsView(app: app)
-            case .trophies: TrophiesView(daily: app.records.daily)
+            case .trophies: TrophiesView(records: app.records)
             case .settings: SettingsView(app: app, router: router)
             }
         }
@@ -300,9 +303,11 @@ struct StatsView: View {
     }
 }
 
-/// The daily trophies on their own page: this month's progress, then every month earned.
+/// The trophies on their own page: the four level trophies, then this month's dailies and
+/// every month earned.
 struct TrophiesView: View {
-    var daily: [String: DailyResult]
+    var records: Records
+    private var daily: [String: DailyResult] { records.daily }
 
     var body: some View {
         ScrollView {
@@ -312,6 +317,7 @@ struct TrophiesView: View {
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 8)
+                LevelTrophies(records: records)
                 MonthProgress(daily: daily)
                 Trophies(daily: daily)
             }

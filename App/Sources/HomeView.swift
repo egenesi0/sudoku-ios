@@ -55,10 +55,14 @@ struct HomeView: View {
 
     private var levelMenu: some View {
         ForEach(Level.allCases, id: \.self) { lv in
-            let best = app.records[lv].bestTime
-            Button { start(lv) } label: {
-                Text(lv.title)
-                if best > 0 { Text("Best \(formatTime(best))") }
+            if app.isOpen(lv) {
+                let best = app.records[lv].bestTime
+                Button { start(lv) } label: {
+                    Text(lv.title)
+                    if best > 0 { Text("Best \(formatTime(best))") }
+                }
+            } else {
+                LockedLevelItem(level: lv, records: app.records)
             }
         }
     }

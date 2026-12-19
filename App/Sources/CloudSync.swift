@@ -9,7 +9,7 @@ import SudokuGame
 ///
 /// iCloud keys: "settings", "game", "appearance" hold a Stamped<String> as JSON (the value is the
 /// same JSON string as the local sudoku:* key); "stats", "history", "daily" hold the plain JSON,
-/// "statsReset" the time of the last Reset statistics.
+/// "trophies" the unlocked levels, "statsReset" the time of the last Reset statistics.
 extension AppModel {
     static let cloudEnabledKey = "icloud.on"
     /// The names whose newest copy wins, with a local "sync.m.<name>" time.
@@ -59,7 +59,8 @@ extension AppModel {
             defaults.set(remote.value ?? "system", forKey: "appearance")
             setStamp("appearance", remote.m)
         }
-        let merged = records.merged(with: remoteRecords(kvs))
+        var merged = records.merged(with: remoteRecords(kvs))
+        Unlocks.grant(&merged, today: today)
         if merged != records {
             records = merged
             saveRecords()
@@ -99,6 +100,7 @@ extension AppModel {
         put(kvs, "stats", merged.statsByName)
         put(kvs, "history", merged.history)
         put(kvs, "daily", merged.daily)
+        put(kvs, "trophies", merged.trophies)
         kvs.set(merged.resetAt, forKey: "statsReset")
     }
 
@@ -127,7 +129,8 @@ extension AppModel {
         let stats: [String: LevelStats] = kvs.string(forKey: "stats").flatMap(Self.decode) ?? [:]
         let history: [HistoryEntry] = kvs.string(forKey: "history").flatMap(Self.decode) ?? []
         let daily: [String: DailyResult] = kvs.string(forKey: "daily").flatMap(Self.decode) ?? [:]
-        return Records(stats: stats, history: history, daily: daily, resetAt: kvs.double(forKey: "statsReset"))
+        return Records(stats: stats, history: history, daily: daily, resetAt: kvs.double(forKey: "statsReset"),
+                       trophies: kvs.string(forKey: "trophies").flatMap(Self.decode) ?? [:])
     }
 
     private func put<T: Encodable>(_ kvs: NSUbiquitousKeyValueStore, _ key: String, _ value: T) {

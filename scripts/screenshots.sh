@@ -82,6 +82,7 @@ shots=(
   "9c-onboarding-play|-screen onboarding -obPage 2 -obWalk 1"
   "9d-onboarding-tools|-screen onboarding -obPage 3"
   "10-tips|-screen tips"
+  "11-unlock|-screen unlock"
 )
 
 # The main set on a 6.3" Pro, light and dark.

@@ -63,7 +63,11 @@ struct PlayScreen: View {
                     if game.mode == .classic {
                         Menu("New game", systemImage: "plus") {
                             ForEach(Level.allCases, id: \.self) { lv in
-                                Button(lv.title) { onNewGame(lv) }
+                                if session.app.isOpen(lv) {
+                                    Button(lv.title) { onNewGame(lv) }
+                                } else {
+                                    LockedLevelItem(level: lv, records: session.app.records)
+                                }
                             }
                         }
                     }
@@ -212,6 +216,11 @@ private struct ToolButton: View {
 
 private struct NumberPad: View {
     var session: PlaySession
+    /// The key under the finger, which sinks a little while held, so the lock is felt coming.
+    @State private var pressing: Int?
+
+    /// How long a hold takes to lock a number: short, so it doesn't feel like waiting.
+    private static let lockHold = 0.22
 
     var body: some View {
         HStack(spacing: 2) {
@@ -229,9 +238,16 @@ private struct NumberPad: View {
                 .frame(maxWidth: .infinity, minHeight: 64)
                 .background(locked ? Color.accentColor : .clear, in: .rect(cornerRadius: 14))
                 .opacity(left == 0 && !locked ? 0.25 : 1)
+                .scaleEffect(pressing == d ? 0.92 : 1)
+                .animation(.snappy(duration: Self.lockHold), value: pressing)
                 .contentShape(.rect)
                 .onTapGesture { session.digit(d) }
-                .onLongPressGesture(minimumDuration: 0.3) { session.longPress(d) }
+                .onLongPressGesture(minimumDuration: Self.lockHold) {
+                    pressing = nil
+                    session.longPress(d)
+                } onPressingChanged: { down in
+                    pressing = down ? d : (pressing == d ? nil : pressing)
+                }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(d)")
                 .accessibilityValue(locked ? "locked, \(left) left" : "\(left) left")

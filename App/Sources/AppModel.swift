@@ -16,6 +16,8 @@ final class AppModel {
     var records: Records
     /// The game in progress (classic or daily), as in the web game's single `sudoku:game` slot.
     private(set) var game: Game?
+    /// Levels unlocked by the last win, still to be announced (RootView shows them one by one).
+    var unlocked: [Level] = []
 
     /// iCloud key-value store while sync is on (CloudSync.swift).
     @ObservationIgnored var cloud: NSUbiquitousKeyValueStore?
@@ -31,8 +33,11 @@ final class AppModel {
         let history: [HistoryEntry] = Self.load(defaults, "history") ?? []
         let daily: [String: DailyResult] = Self.load(defaults, "daily") ?? [:]
         records = Records(stats: stats, history: history, daily: daily,
-                          resetAt: defaults.double(forKey: Self.resetKey))
+                          resetAt: defaults.double(forKey: Self.resetKey),
+                          trophies: Self.load(defaults, "trophies") ?? [:])
         game = Self.load(defaults, "game")
+        // levels earned before this version (or on Android, through a progress file) open quietly
+        if !Unlocks.grant(&records, today: DateKey.today).isEmpty { save("trophies", records.trophies) }
         stampExisting()
         applyFeedback()
     }
@@ -104,6 +109,7 @@ final class AppModel {
     /// The game was won: book it and clear the slot.
     func booked(win g: Game, bonus: WinBonus) -> WinSummary {
         let summary = records.won(g, bonus: bonus, today: today)
+        unlocked += Unlocks.grant(&records, today: today)
         saveRecords()
         GameCenter.shared.report(win: g, records: records)
         if g.mode == .daily { rescheduleReminders() }
@@ -161,12 +167,20 @@ final class AppModel {
         save("stats", records.statsByName)
         save("history", records.history)
         save("daily", records.daily)
+        save("trophies", records.trophies)
         defaults.set(records.resetAt, forKey: Self.resetKey)
         if !applyingCloud { pushRecords() }
     }
 
     /// When the stats were last reset (Records.resetAt). Not a sudoku:* key: the web game has no reset time.
     static let resetKey = "stats.reset"
+
+    // MARK: Locked levels
+
+    /// The level can be started (screenshots open them all).
+    func isOpen(_ level: Level) -> Bool {
+        Launch.isScreenshot || Unlocks.isOpen(level, records.trophies)
+    }
 
     // MARK: Your data
 
@@ -179,7 +193,7 @@ final class AppModel {
     /// The progress file of Settings > Your data, the same as the web and Android game's Export.
     func progressFile() -> Data {
         var values: [String: String] = [:]
-        for name in ["settings", "stats", "history", "daily", "game"] {
+        for name in ["settings", "stats", "history", "daily", "trophies", "game"] {
             if let s = defaults.string(forKey: "sudoku:" + name) { values["sudoku:" + name] = s }
         }
         return Backup.file(values)
@@ -196,8 +210,9 @@ final class AppModel {
         if let g: Game = value("game"), !g.isOver, resumable == nil { update(g) }
         // the file counts as played after any reset here, so its games aren't dropped
         let theirs = Records(stats: value("stats") ?? [:], history: value("history") ?? [],
-                             daily: value("daily") ?? [:], resetAt: records.resetAt)
+                             daily: value("daily") ?? [:], resetAt: records.resetAt, trophies: value("trophies") ?? [:])
         records = records.merged(with: theirs)
+        Unlocks.grant(&records, today: today)
         saveRecords()
         rescheduleReminders()
         return true

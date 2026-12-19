@@ -92,19 +92,22 @@ public struct Records: Equatable, Sendable {
     /// When the stats were last reset (seconds since 1970, 0 never), so a reset on one device
     /// also clears the stats iCloud brings from the others (see `merged(with:)`).
     public var resetAt: Double
+    /// Unlocked levels and the day each opened, plus Android's "month:YYYY-MM" notes ("sudoku:trophies", Unlocks.swift).
+    public var trophies: [String: String]
 
     public init(stats: [String: LevelStats] = [:], history: [HistoryEntry] = [], daily: [String: DailyResult] = [:],
-                resetAt: Double = 0) {
+                resetAt: Double = 0, trophies: [String: String] = [:]) {
         var s: [Level: LevelStats] = [:]
         for lv in Level.allCases { s[lv] = stats[lv.rawValue] ?? LevelStats() }
         self.stats = s
         self.history = history
         self.daily = daily
         self.resetAt = resetAt
+        self.trophies = trophies
     }
 
     /// Reset statistics, as in the web game: every level's stats and the history go; the daily
-    /// calendar and its trophies stay.
+    /// calendar, the trophies and the unlocked levels stay.
     public mutating func resetStats() {
         for lv in Level.allCases { self[lv] = LevelStats() }
         history = []

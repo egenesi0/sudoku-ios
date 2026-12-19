@@ -7,6 +7,7 @@
 //   current streak comes from the copy that changed last.
 // - History: union of both lists, oldest first, the last 50 kept.
 // - Dailies: union by date; if both solved the same day, the higher score stays.
+// - Trophies (unlocked levels): union; the earlier day stays. A reset doesn't touch them.
 // - Reset statistics: the newest reset wins. A copy from before it loses its stats and the
 //   games it played before the reset, then the rules above apply.
 
@@ -72,6 +73,9 @@ extension Records {
         for (date, theirs) in there.daily {
             if let mine = r.daily[date], mine.score >= theirs.score { continue }
             r.daily[date] = theirs
+        }
+        for (k, day) in o.trophies where r.trophies[k].map({ day < $0 }) ?? true {
+            r.trophies[k] = day
         }
         return r
     }

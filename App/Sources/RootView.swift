@@ -61,7 +61,9 @@ final class Router {
             playDaily()
         case "new":
             let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "level" }?.value
-            let level = q.flatMap(Level.init(rawValue:)) ?? Level.allCases.randomElement()!
+            // a locked or random level becomes a random open one
+            let open = Level.allCases.filter(app.isOpen)
+            let level = q.flatMap(Level.init(rawValue:)).flatMap { app.isOpen($0) ? $0 : nil } ?? open.randomElement() ?? .easy
             newGame(level)
         case "continue", "play":
             resume()
@@ -83,6 +85,8 @@ struct RootView: View {
     @State private var router: Router
     @AppStorage("appearance") private var appearance = "system"
     @Environment(\.scenePhase) private var scenePhase
+    /// The unlocked level whose "New trophy" sheet is up.
+    @State private var announcing: Level?
 
     init() {
         let app = AppModel(defaults: Launch.isScreenshot ? Launch.screenshotDefaults : .standard)
@@ -117,6 +121,21 @@ struct RootView: View {
         .tint(.accentColor)
         .preferredColorScheme(appearance == "light" ? .light : appearance == "dark" ? .dark : nil)
         .onOpenURL { router.handle($0) }
+        // a win that opens a level: its trophy comes up over the win screen, a moment later
+        .onChange(of: app.unlocked) { _, list in
+            guard announcing == nil, !list.isEmpty else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1.2))
+                if announcing == nil { announcing = app.unlocked.first }
+            }
+        }
+        .sheet(isPresented: Binding(get: { announcing != nil }, set: { if !$0 { unlockSeen() } })) {
+            if let lv = announcing {
+                UnlockSheet(level: lv) { unlockSeen() }
+                    .presentationDetents([.height(440)])
+                    .presentationCornerRadius(32)
+            }
+        }
         .fullScreenCover(isPresented: $router.showOnboarding) {
             OnboardingView {
                 if !Launch.isScreenshot { UserDefaults.standard.set(true, forKey: "onboarded") }
@@ -144,6 +163,18 @@ struct RootView: View {
                 app.syncCloud()
             }
             if phase == .background { QuickActions.update(resumable: app.resumable != nil) }
+        }
+    }
+
+    /// The trophy sheet was closed: on to the next level the same win opened, if any.
+    private func unlockSeen() {
+        guard announcing != nil else { return }
+        if !app.unlocked.isEmpty { app.unlocked.removeFirst() }
+        announcing = nil
+        guard !app.unlocked.isEmpty else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.4))
+            announcing = app.unlocked.first
         }
     }
 }
