@@ -5,6 +5,7 @@ import SudokuGame
 /// Launch arguments used by CI to open the app on a given screen for screenshots
 /// (scripts/screenshots.sh). With any of them, the app uses a throwaway store.
 ///   -screen home|play|hint|win|over|daily|me|stats|trophies|settings|tips|onboarding   -level easy…extreme   -seed 42   -demoMoves 12
+///   -obPage 0…3 (with -screen onboarding)
 enum Launch {
     static let arguments = ProcessInfo.processInfo.arguments
 
@@ -18,6 +19,8 @@ enum Launch {
     static var level: Level { value("level").flatMap(Level.init(rawValue:)) ?? .medium }
     static var seed: UInt32 { value("seed").flatMap { UInt32($0) } ?? 7 }
     static var demoMoves: Int { value("demoMoves").flatMap { Int($0) } ?? 0 }
+    /// How to play opens on this page (0-3) with -screen onboarding.
+    static var onboardingPage: Int { value("obPage").flatMap { Int($0) }.map { min(max($0, 0), 3) } ?? 0 }
 
     /// A fresh store for each screenshot run.
     static var screenshotDefaults: UserDefaults {

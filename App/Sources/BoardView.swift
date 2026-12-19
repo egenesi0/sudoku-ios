@@ -266,7 +266,7 @@ private struct FloatingScore: View {
     }
 }
 
-private struct GridLines: View {
+struct GridLines: View {
     var body: some View {
         Canvas { ctx, size in
             let c = size.width / 9

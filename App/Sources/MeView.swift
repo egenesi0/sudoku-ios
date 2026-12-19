@@ -8,13 +8,14 @@ enum MePage: Hashable {
     case stats, trophies, settings
 }
 
-/// The Me tab: a native grouped list. A summary of every level on top, then Statistics,
-/// Trophies and Settings, each on its own page, and the tip jar, how to play, rating and the
-/// web game.
+/// The Me tab: a native grouped list. A summary of every level on top, then Statistics and
+/// Trophies on their own pages, the iCloud switch (Game Center goes next to it), Settings and how
+/// to play, and the tip jar, rating and the web game.
 struct MeView: View {
     @Bindable var app: AppModel
     @Bindable var router: Router
     @State private var showTips = Launch.screen == "tips"
+    @AppStorage(AppModel.cloudEnabledKey) private var cloudOn = true
     @Environment(\.requestReview) private var requestReview
 
     private var stats: [LevelStats] { Level.allCases.map { app.records[$0] } }
@@ -55,8 +56,21 @@ struct MeView: View {
             .listRowBackground(Color.card)
 
             Section {
+                MeRow(icon: "icloud", title: "Sync with iCloud", note: cloudNote) {
+                    Toggle("Sync with iCloud", isOn: Binding(
+                        get: { cloudOn },
+                        set: { on in
+                            cloudOn = on
+                            app.setCloud(enabled: on)
+                        }))
+                    .labelsHidden()
+                }
+            } header: { MeHeader("iCloud") }
+            .listRowBackground(Color.card)
+
+            Section {
                 NavigationLink(value: MePage.settings) {
-                    MeRow(icon: "gearshape", title: "Settings", note: "Reminder, game, sound and iCloud") { EmptyView() }
+                    MeRow(icon: "gearshape", title: "Settings", note: "Reminder, game and sound") { EmptyView() }
                 }
                 Button { router.showOnboarding = true } label: {
                     MeRow(icon: "questionmark.circle", title: "How to play", note: nil) { EmptyView() }
@@ -100,6 +114,12 @@ struct MeView: View {
             }
         }
         .sheet(isPresented: $showTips) { TipJarSheet() }
+    }
+
+    private var cloudNote: LocalizedStringKey {
+        AppModel.cloudAvailable || Launch.isScreenshot
+            ? "Progress and settings on all your devices"
+            : "Sign in to iCloud in the Settings app"
     }
 
     static var version: String {

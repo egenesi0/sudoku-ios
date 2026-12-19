@@ -78,6 +78,9 @@ shots=(
   "7c-trophies|-screen trophies"
   "8-settings|-screen settings"
   "9-onboarding|-screen onboarding"
+  "9b-onboarding-rule|-screen onboarding -obPage 1"
+  "9c-onboarding-play|-screen onboarding -obPage 2"
+  "9d-onboarding-tools|-screen onboarding -obPage 3"
   "10-tips|-screen tips"
 )
 
@@ -86,7 +89,7 @@ shoot "$(simulator 'iPhone \d+ Pro')" pro large "light dark" "${shots[@]}"
 # Smallest and largest screens.
 small=$(simulator 'iPhone SE.*' || true)
 [ -n "$small" ] || small=$(simulator 'iPhone \d+e')
-shoot "$small" small large dark "$home" "$play"
+shoot "$small" small large dark "$home" "$play" "9c-onboarding-play|-screen onboarding -obPage 2"
 shoot "$(simulator 'iPhone \d+ Pro Max')" max large dark "$play"
 # Largest accessibility text size.
 shoot "$(simulator 'iPhone \d+ Pro')" a11y-text accessibility-extra-extra-extra-large dark "$home" "$play"
@@ -97,4 +100,6 @@ shoot "$(simulator 'iPhone \d+ Pro')" lang large light \
   "de-settings|-screen settings -AppleLanguages (de) -AppleLocale de_DE" \
   "ja-hint|-screen hint -level easy -seed 8 -demoMoves 12 -AppleLanguages (ja) -AppleLocale ja_JP" \
   "fr-me|-screen me -level hard -AppleLanguages (fr) -AppleLocale fr_FR" \
+  "de-onboarding|-screen onboarding -obPage 1 -AppleLanguages (de) -AppleLocale de_DE" \
+  "ja-onboarding|-screen onboarding -AppleLanguages (ja) -AppleLocale ja_JP" \
   "es-daily|-screen daily -AppleLanguages (es) -AppleLocale es_ES"

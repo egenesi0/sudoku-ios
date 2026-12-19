@@ -1,8 +1,8 @@
 import SwiftUI
 import SudokuGame
 
-/// Settings (mockups ios-7 and ios-14): the daily reminder, the game rules, feel, and iCloud sync.
-/// How to play, the tip jar, rating and the web game moved to the Me list in M4.
+/// Settings (mockups ios-7 and ios-14): the daily reminder, the game rules and feel.
+/// How to play, the tip jar, rating, the web game and the iCloud switch are on the Me list.
 /// Every row has a line icon in an accent square; switches are accent-tinted.
 struct SettingsView: View {
     @Bindable var app: AppModel
@@ -12,15 +12,9 @@ struct SettingsView: View {
     @AppStorage("appearance") private var appearance = "system"
     @State private var notificationsAllowed: Bool?
     @State private var askReminder = false
-    @AppStorage(AppModel.cloudEnabledKey) private var cloudOn = true
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
 
-    private var cloudNote: LocalizedStringKey {
-        AppModel.cloudAvailable || Launch.isScreenshot
-            ? "Progress and settings on all your devices"
-            : "Sign in to iCloud in the Settings app"
-    }
 
     var body: some View {
         ScrollView {
@@ -104,15 +98,6 @@ struct SettingsView: View {
                         }
                     }
                     .buttonStyle(.plain)
-                }
-
-                section("iCloud") {
-                    toggleRow("icloud", "Sync with iCloud", cloudNote, isOn: Binding(
-                        get: { cloudOn },
-                        set: { on in
-                            cloudOn = on
-                            app.setCloud(enabled: on)
-                        }))
                 }
             }
             .padding(.horizontal, 20)
