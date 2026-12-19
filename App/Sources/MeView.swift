@@ -31,10 +31,12 @@ struct MeView: View {
                     .accessibilityAddTraits(.isHeader)
                     .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 4, trailing: 4))
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 Summary(won: won, streak: Trophies.dailyStreak(app.records.daily), trophies: trophies,
                         time: stats.map(\.totalTime).reduce(0, +))
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
             }
             .listSectionSeparator(.hidden)
 
@@ -177,7 +179,7 @@ private struct Summary: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .card(fill: gold ? Color.goldSoft : Color.card)
         .accessibilityElement(children: .combine)
     }
