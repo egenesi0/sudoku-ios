@@ -323,7 +323,7 @@ private struct DemoBoard: View {
                 .frame(width: cell * 3, height: cell * 3)
                 .opacity(on ? 1 : 0)
                 .scaleEffect(on || reduceMotion ? 1 : 1.08)
-                .animation(Demo.step(on, 1.0, duration: 0.55, spring: true, reduced: reduceMotion), value: on)
+                .animation(Demo.step(on, 0.85, duration: 0.55, spring: true, reduced: reduceMotion), value: on)
                 .offset(x: CGFloat(Demo.boxCol) * cell, y: CGFloat(Demo.boxRow) * cell)
         }
         .frame(width: cell * 9, height: cell * 9, alignment: .topLeading)
@@ -369,7 +369,7 @@ private struct DemoBoard: View {
                 .frame(width: cell, height: cell)
                 .opacity(on ? 1 : 0)
                 .scaleEffect(on || reduceMotion ? 1 : 0.6)
-                .animation(Demo.step(on, 1.25, duration: 0.4, spring: true, reduced: reduceMotion), value: on)
+                .animation(Demo.step(on, 1.05, duration: 0.4, spring: true, reduced: reduceMotion), value: on)
                 .offset(x: CGFloat(Demo.col) * cell, y: CGFloat(Demo.row) * cell)
         }
         .frame(width: cell * 9, height: cell * 9, alignment: .topLeading)
@@ -398,14 +398,14 @@ private struct DemoPad: View {
                                 .padding(-3)
                                 .opacity(active ? 1 : 0)
                                 .scaleEffect(active || reduceMotion ? 1 : 0.8)
-                                .animation(Demo.step(active, 1.0, duration: 0.4, reduced: reduceMotion), value: active)
+                                .animation(Demo.step(active, 0.85, duration: 0.4, reduced: reduceMotion), value: active)
                         }
                     }
                     .keyframeAnimator(initialValue: 1.0, trigger: d == 6 && !reduceMotion ? active : false) { content, scale in
                         content.scaleEffect(scale)
                     } keyframes: { _ in
                         // the press: held until the ring shows, a quick dip, back
-                        LinearKeyframe(1.0, duration: 1.0)
+                        LinearKeyframe(1.0, duration: 0.85)
                         CubicKeyframe(0.88, duration: 0.14)
                         SpringKeyframe(1.0, duration: 0.3)
                     }
