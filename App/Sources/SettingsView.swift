@@ -1,8 +1,8 @@
-import StoreKit
 import SwiftUI
 import SudokuGame
 
-/// Settings (mockups ios-7 and ios-14): the daily reminder, the game rules, feel, and more.
+/// Settings (mockups ios-7 and ios-14): the daily reminder, the game rules, feel, and iCloud sync.
+/// How to play, the tip jar, rating and the web game moved to the Me list in M4.
 /// Every row has a line icon in an accent square; switches are accent-tinted.
 struct SettingsView: View {
     @Bindable var app: AppModel
@@ -12,16 +12,14 @@ struct SettingsView: View {
     @AppStorage("appearance") private var appearance = "system"
     @State private var notificationsAllowed: Bool?
     @State private var askReminder = false
-    @State private var showTips = Launch.screen == "tips"
-    @Environment(\.requestReview) private var requestReview
+    @AppStorage(AppModel.cloudEnabledKey) private var cloudOn = true
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
 
-    private var version: String {
-        let info = Bundle.main.infoDictionary
-        let v = info?["CFBundleShortVersionString"] as? String ?? "?"
-        let b = info?["CFBundleVersion"] as? String ?? "?"
-        return "\(v) (\(b))"
+    private var cloudNote: LocalizedStringKey {
+        AppModel.cloudAvailable || Launch.isScreenshot
+            ? "Progress and settings on all your devices"
+            : "Sign in to iCloud in the Settings app"
     }
 
     var body: some View {
@@ -108,41 +106,14 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                 }
 
-                section("More") {
-                    Button { router.showOnboarding = true } label: {
-                        rowContent("questionmark.circle", "How to play", nil) {
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.textSecondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    divider
-                    Button { showTips = true } label: {
-                        rowContent("cup.and.saucer", "Support Sudoku", "Leave a tip") {
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.textSecondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    divider
-                    Button { requestReview() } label: {
-                        rowContent("star", "Rate on the App Store", nil) {
-                            Image(systemName: "arrow.up.forward.square").font(.footnote).foregroundStyle(Color.textSecondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    divider
-                    Link(destination: URL(string: "https://sudoku.egenesio.com")!) {
-                        rowContent("safari", "Play on the web", nil) {
-                            Image(systemName: "arrow.up.forward.square").font(.footnote).foregroundStyle(Color.textSecondary)
-                        }
-                    }
-                    .buttonStyle(.plain)
+                section("iCloud") {
+                    toggleRow("icloud", "Sync with iCloud", cloudNote, isOn: Binding(
+                        get: { cloudOn },
+                        set: { on in
+                            cloudOn = on
+                            app.setCloud(enabled: on)
+                        }))
                 }
-
-                Text("Version \(version)")
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSecondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 12)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -165,7 +136,7 @@ struct SettingsView: View {
             .presentationDetents([.height(360)])
             .presentationCornerRadius(32)
         }
-        .sheet(isPresented: $showTips) { TipJarSheet() }
+        .onChange(of: appearance) { app.appearanceChanged() }
         .task(id: scenePhase) { notificationsAllowed = await Reminders.authorization() }
     }
 

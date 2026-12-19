@@ -4,7 +4,7 @@ import SudokuGame
 
 /// Launch arguments used by CI to open the app on a given screen for screenshots
 /// (scripts/screenshots.sh). With any of them, the app uses a throwaway store.
-///   -screen home|play|hint|win|over|daily|me|settings|tips|onboarding   -level easy…extreme   -seed 42   -demoMoves 12
+///   -screen home|play|hint|win|over|daily|me|stats|trophies|settings|tips|onboarding   -level easy…extreme   -seed 42   -demoMoves 12
 enum Launch {
     static let arguments = ProcessInfo.processInfo.arguments
 
@@ -49,13 +49,17 @@ enum Launch {
         case "daily":
             router.app.demoRecords(level: level)
             router.tab = .daily
-        case "me":
+        case "me", "stats", "trophies":
             router.app.demoRecords(level: level)
             UserDefaults.standard.set(level.rawValue, forKey: "me.level")
             router.tab = .me
-        case "settings", "tips":
+            if screen == "stats" { router.mePath = [.stats] }
+            if screen == "trophies" { router.mePath = [.trophies] }
+        case "tips":
             router.tab = .me
-            router.showSettings = true
+        case "settings":
+            router.tab = .me
+            router.mePath = [.settings]
         default:
             break
         }
