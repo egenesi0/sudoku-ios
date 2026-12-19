@@ -3,6 +3,7 @@ import Foundation
 /// Brings over what the Capacitor 1.x app saved. 2.0 has the same bundle ID, so the update keeps
 /// 1.x's UserDefaults: @capacitor/preferences stored every web key under "CapacitorStorage.".
 /// Runs once; data 2.0 already has is never overwritten.
+@MainActor
 enum Migration {
     static let doneKey = "migrated.1x"
     private static let prefix = "CapacitorStorage."
