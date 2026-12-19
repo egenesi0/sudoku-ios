@@ -12,13 +12,13 @@ extension Color {
     }
 
     /// Screen background.
-    static let appBackground = dynamic(0xf0eee8, 0x1b1b1b)
+    static let appBackground = dynamic(0xf6f9fc, 0x1b1b1b)
     /// Cards, list rows, the board.
     static let card = dynamic(0xffffff, 0x262626)
     /// Buttons and chips on a card.
-    static let card2 = dynamic(0xf6f5f1, 0x303030)
+    static let card2 = dynamic(0xf7f9fb, 0x303030)
     /// Thin separators and grid lines.
-    static let line = dynamic(0xe6e3db, 0x3a3a3a)
+    static let line = dynamic(0xe3e8ee, 0x3a3a3a)
     static let textSecondary = dynamic(0x77756f, 0x9a9a9f)
     static let accentSoft = dynamic(0xdfe3f7, 0x3b4160)
     /// Text on an accent-filled button.
