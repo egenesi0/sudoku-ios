@@ -5,25 +5,34 @@ import SudokuGame
 
 /// Everything the app remembers: settings, stats and history, dailies, and the one game in
 /// progress. Saved as JSON strings under the web game's `sudoku:*` keys, so the same export file
-/// works on the web, Android and iOS (M4 adds the 1.x migration and iCloud sync).
+/// works on the web, Android and iOS. 1.x data is brought over once (Migration), and everything
+/// is kept in step with the player's other devices through iCloud (CloudSync.swift).
 @MainActor
 @Observable
 final class AppModel {
-    private let defaults: UserDefaults
+    let defaults: UserDefaults
 
     var settings: GameSettings { didSet { save("settings", settings); applyFeedback() } }
     var records: Records
     /// The game in progress (classic or daily), as in the web game's single `sudoku:game` slot.
     private(set) var game: Game?
 
+    /// iCloud key-value store while sync is on (CloudSync.swift).
+    @ObservationIgnored var cloud: NSUbiquitousKeyValueStore?
+    @ObservationIgnored var cloudObserver: (any NSObjectProtocol)?
+    /// Set while values from iCloud are being applied, so they aren't stamped and sent back.
+    @ObservationIgnored var applyingCloud = false
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        if defaults == .standard { Migration.run(defaults) }
         settings = Self.load(defaults, "settings") ?? GameSettings()
         let stats: [String: LevelStats] = Self.load(defaults, "stats") ?? [:]
         let history: [HistoryEntry] = Self.load(defaults, "history") ?? []
         let daily: [String: DailyResult] = Self.load(defaults, "daily") ?? [:]
         records = Records(stats: stats, history: history, daily: daily)
         game = Self.load(defaults, "game")
+        stampExisting()
         applyFeedback()
     }
 
@@ -146,23 +155,28 @@ final class AppModel {
 
     // MARK: Storage
 
-    private func saveRecords() {
+    func saveRecords() {
         save("stats", records.statsByName)
         save("history", records.history)
         save("daily", records.daily)
+        if !applyingCloud { pushRecords() }
     }
 
-    private static func load<T: Decodable>(_ d: UserDefaults, _ name: String) -> T? {
+    static func load<T: Decodable>(_ d: UserDefaults, _ name: String) -> T? {
         guard let s = d.string(forKey: "sudoku:" + name), let data = s.data(using: .utf8) else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)
     }
 
-    private func save<T: Encodable>(_ name: String, _ value: T?) {
+    func save<T: Encodable>(_ name: String, _ value: T?) {
         let key = "sudoku:" + name
-        guard let value, let data = try? JSONEncoder().encode(value) else {
+        if let value, let data = try? JSONEncoder().encode(value) {
+            defaults.set(String(decoding: data, as: UTF8.self), forKey: key)
+        } else {
             defaults.removeObject(forKey: key)
-            return
         }
-        defaults.set(String(decoding: data, as: UTF8.self), forKey: key)
+        if Self.stampedNames.contains(name) && !applyingCloud {
+            setStamp(name, Records.now())
+            pushStamped(name)
+        }
     }
 }

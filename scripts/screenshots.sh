@@ -74,6 +74,8 @@ shots=(
   "5-over|-screen over -level hard -seed 3 -demoMoves 40"
   "6-daily|-screen daily"
   "7-me|-screen me -level hard"
+  "7b-stats|-screen stats -level hard"
+  "7c-trophies|-screen trophies"
   "8-settings|-screen settings"
   "9-onboarding|-screen onboarding"
   "10-tips|-screen tips"

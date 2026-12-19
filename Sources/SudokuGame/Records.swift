@@ -3,6 +3,7 @@
 // web game's `sudoku:stats`, `sudoku:history` and `sudoku:daily` keys (store.js emptyStats,
 // game.js recordGame, win).
 
+import Foundation
 import SudokuEngine
 
 public struct LevelStats: Codable, Equatable, Sendable {
@@ -17,6 +18,8 @@ public struct LevelStats: Codable, Equatable, Sendable {
     public var streak = 0
     public var bestStreak = 0
     public var bestScore = 0
+    /// When this level's stats last changed (seconds since 1970), for iCloud sync. Not in 1.x data.
+    public var m: Double?
 
     public init() {}
 
@@ -31,6 +34,7 @@ public struct LevelStats: Codable, Equatable, Sendable {
         streak = try c.decodeIfPresent(Int.self, forKey: .streak) ?? 0
         bestStreak = try c.decodeIfPresent(Int.self, forKey: .bestStreak) ?? 0
         bestScore = try c.decodeIfPresent(Int.self, forKey: .bestScore) ?? 0
+        m = try c.decodeIfPresent(Double.self, forKey: .m)
     }
 }
 
@@ -39,7 +43,7 @@ public enum GameResult: String, Codable, Sendable {
 }
 
 /// One finished game: { d, lv, t, s, m, r, daily? }.
-public struct HistoryEntry: Codable, Equatable, Sendable {
+public struct HistoryEntry: Codable, Hashable, Sendable {
     public var d: String
     public var lv: Level
     public var t: Int
@@ -47,14 +51,17 @@ public struct HistoryEntry: Codable, Equatable, Sendable {
     public var m: Int
     public var r: GameResult
     public var daily: Bool?
+    /// When the game ended (seconds since 1970), to order games of the same day from two devices.
+    /// Not in 1.x data; the web game ignores it.
+    public var at: Double?
 
-    public init(d: String, lv: Level, t: Int, s: Int, m: Int, r: GameResult, daily: Bool? = nil) {
-        self.d = d; self.lv = lv; self.t = t; self.s = s; self.m = m; self.r = r; self.daily = daily
+    public init(d: String, lv: Level, t: Int, s: Int, m: Int, r: GameResult, daily: Bool? = nil, at: Double? = nil) {
+        self.d = d; self.lv = lv; self.t = t; self.s = s; self.m = m; self.r = r; self.daily = daily; self.at = at
     }
 }
 
 /// A solved daily: { time, score, level }.
-public struct DailyResult: Codable, Equatable, Sendable {
+public struct DailyResult: Codable, Hashable, Sendable {
     public var time: Int
     public var score: Int
     public var level: Level
@@ -76,6 +83,8 @@ public struct WinSummary: Equatable, Sendable {
 
 public struct Records: Equatable, Sendable {
     public static let historyLimit = 50
+    /// The clock for sync stamps (tests replace it).
+    nonisolated(unsafe) public static var now: @Sendable () -> Double = { Date().timeIntervalSince1970 }
 
     public var stats: [Level: LevelStats]
     public var history: [HistoryEntry]
@@ -99,17 +108,21 @@ public struct Records: Equatable, Sendable {
         set { stats[level] = newValue }
     }
 
-    public mutating func started(_ level: Level) { self[level].started += 1 }
+    public mutating func started(_ level: Level) {
+        self[level].started += 1
+        self[level].m = Self.now()
+    }
 
     public mutating func record(_ g: Game, _ result: GameResult, today: String) {
         history.append(HistoryEntry(d: today, lv: g.level, t: g.time, s: g.score, m: g.mistakes, r: result,
-                                    daily: g.mode == .daily ? true : nil))
+                                    daily: g.mode == .daily ? true : nil, at: Self.now()))
         if history.count > Self.historyLimit { history.removeFirst(history.count - Self.historyLimit) }
     }
 
     /// A game ended unfinished (lost, or given up for another one): the level's streak ends.
     public mutating func ended(_ g: Game, _ result: GameResult, today: String) {
         self[g.level].streak = 0
+        self[g.level].m = Self.now()
         record(g, result, today: today)
     }
 
@@ -128,6 +141,7 @@ public struct Records: Equatable, Sendable {
         s.streak += 1
         s.bestStreak = max(s.bestStreak, s.streak)
         s.bestScore = max(s.bestScore, g.score)
+        s.m = Self.now()
         self[g.level] = s
         record(g, .won, today: today)
         if g.mode == .daily, let date = g.date {

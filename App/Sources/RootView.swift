@@ -15,8 +15,8 @@ final class Router {
     var tab: AppTab = .play
     /// The Play tab's navigation path: empty = Home, one entry = the play screen.
     var playPath: [Int] = []
-    /// Settings is open on the Me tab.
-    var showSettings = false
+    /// The Me tab's navigation path (Statistics, Trophies, Settings).
+    var mePath: [MePage] = []
     /// How to play: on first launch, and from Settings.
     var showOnboarding = !UserDefaults.standard.bool(forKey: "onboarded") && !Launch.isScreenshot
     private(set) var session: PlaySession?
@@ -65,7 +65,11 @@ final class Router {
             newGame(level)
         case "continue", "play":
             resume()
-        case "stats", "me":
+        case "stats":
+            playPath = []
+            tab = .me
+            mePath = [.stats]
+        case "me":
             playPath = []
             tab = .me
         default:
@@ -105,7 +109,7 @@ struct RootView: View {
                 }
             }
             Tab("Me", systemImage: "person.crop.circle", value: AppTab.me) {
-                NavigationStack {
+                NavigationStack(path: $router.mePath) {
                     MeView(app: app, router: router)
                 }
             }
@@ -124,9 +128,15 @@ struct RootView: View {
             QuickActions.shared.pending = nil
             router.handle(url)
         }
-        .task { Launch.apply(to: router) }
+        .task {
+            Launch.apply(to: router)
+            if !Launch.isScreenshot && AppModel.cloudEnabled { app.setCloud(enabled: true) }
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
-            if phase == .active && !Launch.isScreenshot { app.rescheduleReminders() }
+            if phase == .active && !Launch.isScreenshot {
+                app.rescheduleReminders()
+                app.syncCloud()
+            }
             if phase == .background { QuickActions.update(resumable: app.resumable != nil) }
         }
     }

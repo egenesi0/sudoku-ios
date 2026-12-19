@@ -79,6 +79,26 @@ jobs:
           CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
           archive
 
+      # An unsigned archive carries no entitlements, and the export keeps only what the archived
+      # app has. Sign it ad hoc with the real ones (iCloud key-value storage) so the App Store
+      # profile made by the export includes them.
+      - name: Put the entitlements on the archived app
+        run: |
+          cat > "$RUNNER_TEMP/Sudoku.entitlements" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>com.apple.developer.ubiquity-kvstore-identifier</key><string>${APPLE_TEAM_ID}.com.egenesio.sudoku</string>
+            <key>com.apple.developer.team-identifier</key><string>${APPLE_TEAM_ID}</string>
+            <key>application-identifier</key><string>${APPLE_TEAM_ID}.com.egenesio.sudoku</string>
+          </dict>
+          </plist>
+          PLIST
+          app="$RUNNER_TEMP/Sudoku.xcarchive/Products/Applications/Sudoku.app"
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/Sudoku.entitlements" "$app"
+          codesign -d --entitlements - "$app"
+
       - name: Sign, export and upload to TestFlight
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
@@ -103,6 +123,20 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      # The upload leaves no .ipa behind; the App Store profile the export made shows whether
+      # the App ID has iCloud.
+      - name: Check the App Store profile has iCloud
+        continue-on-error: true
+        run: |
+          found=0
+          for p in ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/*.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/*.mobileprovision; do
+            [ -f "$p" ] || continue
+            security cms -D -i "$p" > "$RUNNER_TEMP/profile.plist" 2>/dev/null || continue
+            grep -q "com.egenesio.sudoku" "$RUNNER_TEMP/profile.plist" || continue
+            echo "$p"; grep -A1 ubiquity-kvstore "$RUNNER_TEMP/profile.plist" && found=1
+          done
+          [ $found = 1 ] || echo "::warning::The App Store profile has no iCloud key-value storage: turn on iCloud for com.egenesio.sudoku in the Apple Developer portal"
 
       - name: Summary
         run: |
