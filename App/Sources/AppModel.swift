@@ -104,6 +104,7 @@ final class AppModel {
     func booked(win g: Game, bonus: WinBonus) -> WinSummary {
         let summary = records.won(g, bonus: bonus, today: today)
         saveRecords()
+        GameCenter.shared.report(win: g, records: records)
         if g.mode == .daily { rescheduleReminders() }
         update(nil)
         return summary

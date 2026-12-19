@@ -123,6 +123,12 @@ struct RootView: View {
                 router.showOnboarding = false
             }
         }
+        // Game Center signs in once How to play is out of the way
+        .onChange(of: router.showOnboarding, initial: true) { _, showing in
+            guard !showing && !Launch.isScreenshot else { return }
+            let model = app
+            GameCenter.shared.start { model.records }
+        }
         .onChange(of: QuickActions.shared.pending, initial: true) { _, url in
             guard let url else { return }
             QuickActions.shared.pending = nil

@@ -9,8 +9,8 @@ enum MePage: Hashable {
 }
 
 /// The Me tab: a native grouped list. A summary of every level on top, then Statistics and
-/// Trophies on their own pages, the iCloud switch (Game Center goes next to it), Settings and how
-/// to play, and the tip jar, rating and the web game.
+/// Trophies on their own pages, Game Center's leaderboards and achievements, the iCloud switch,
+/// Settings and how to play, and the tip jar, rating and the web game.
 struct MeView: View {
     @Bindable var app: AppModel
     @Bindable var router: Router
@@ -22,6 +22,11 @@ struct MeView: View {
     private var won: Int { stats.map(\.won).reduce(0, +) }
     private var started: Int { stats.map(\.started).reduce(0, +) }
     private var trophies: Int { Trophies.earned(app.records.daily).count }
+    private var gameCenter: GameCenter { .shared }
+    /// Game Center's count once it has said, else what the records show.
+    private var achievementsDone: Int {
+        gameCenter.completed ?? GameCenterGoals.progress(app.records).values.filter { $0 >= 100 }.count
+    }
 
     var body: some View {
         List {
@@ -53,6 +58,26 @@ struct MeView: View {
                     }
                 }
             } header: { MeHeader("Progress") }
+            .listRowBackground(Color.card)
+
+            Section {
+                if gameCenter.signedIn || Launch.isScreenshot {
+                    Button { gameCenter.open(.leaderboards) } label: {
+                        MeRow(icon: "list.number", title: "Leaderboards", note: "Best times and daily streak") {
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                        }
+                    }
+                    Button { gameCenter.open(.achievements) } label: {
+                        MeRow(icon: "rosette", title: "Achievements", note: achievementsNote) {
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                        }
+                    }
+                } else {
+                    MeRow(icon: "gamecontroller", title: "Game Center", note: "Sign in to Game Center in the Settings app") {
+                        EmptyView()
+                    }
+                }
+            } header: { MeHeader("Game Center") }
             .listRowBackground(Color.card)
 
             Section {
@@ -114,6 +139,10 @@ struct MeView: View {
             }
         }
         .sheet(isPresented: $showTips) { TipJarSheet() }
+    }
+
+    private var achievementsNote: LocalizedStringKey {
+        "\(achievementsDone) of \(GameCenterGoals.achievements.count) earned"
     }
 
     private var cloudNote: LocalizedStringKey {
@@ -447,13 +476,7 @@ struct Trophies: View {
 
     /// Months (YYYY-MM, newest first) with every daily solved.
     static func earned(_ daily: [String: DailyResult]) -> [String] {
-        let months = Set(daily.keys.map { String($0.prefix(7)) })
-        return months.sorted(by: >).filter { mk in
-            let p = mk.split(separator: "-").compactMap { Int($0) }
-            guard p.count == 2, let first = Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: 1)),
-                  let n = Calendar.current.range(of: .day, in: .month, for: first)?.count else { return false }
-            return (1...n).allSatisfy { daily[String(format: "%@-%02d", mk, $0)] != nil }
-        }
+        DailyCalendar.completedMonths(daily)
     }
 
     /// Dailies solved in a row up to today (or yesterday, while today's is still open).

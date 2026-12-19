@@ -33,12 +33,14 @@ targets:
         product: SudokuEngine
       - package: SudokuEngine
         product: SudokuGame
-    # iCloud key-value storage for sync (CloudSync.swift). TestFlight builds archive unsigned, so
-    # testflight.yml signs the archived app with these entitlements before the export.
+    # iCloud key-value storage for sync (CloudSync.swift) and Game Center (GameCenter.swift).
+    # TestFlight builds archive unsigned, so testflight.yml signs the archived app with these
+    # entitlements before the export.
     entitlements:
       path: Generated/Sudoku.entitlements
       properties:
         com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+        com.apple.developer.game-center: true
     info:
       path: Generated/Info.plist
       properties:
