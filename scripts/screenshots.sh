@@ -78,8 +78,8 @@ shots=(
   "7c-trophies|-screen trophies"
   "8-settings|-screen settings"
   "9-onboarding|-screen onboarding"
-  "9b-onboarding-rule|-screen onboarding -obPage 1"
-  "9c-onboarding-play|-screen onboarding -obPage 2"
+  "9b-onboarding-rule|-screen onboarding -obPage 1 -obWalk 1"
+  "9c-onboarding-play|-screen onboarding -obPage 2 -obWalk 1"
   "9d-onboarding-tools|-screen onboarding -obPage 3"
   "10-tips|-screen tips"
 )
