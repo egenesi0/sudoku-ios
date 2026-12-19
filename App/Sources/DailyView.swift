@@ -6,6 +6,7 @@ import SudokuGame
 /// ticked, and the chosen day's card with its level, how it went and Play / Continue / Play again.
 /// Same rules as the web game's renderDaily: days from 2025-01-01 up to today can be played.
 struct DailyView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var app: AppModel
     var router: Router
     @State private var month = DailyMonth(containing: .now)
@@ -80,7 +81,7 @@ struct DailyView: View {
                 }
             }
             .id(month.first)
-            .transition(.asymmetric(insertion: .move(edge: direction).combined(with: .opacity), removal: .opacity))
+            .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: direction).combined(with: .opacity), removal: .opacity))
 
             HStack(spacing: 6) {
                 Image(systemName: "checkmark")
