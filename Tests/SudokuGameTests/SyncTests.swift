@@ -74,3 +74,56 @@ import SudokuEngine
         #expect(s.won == 2 && s.m == nil)
     }
 }
+
+@Suite struct ResetAndBackupTests {
+    private func won(_ level: Level, _ n: Int) -> LevelStats {
+        var s = LevelStats()
+        s.started = n
+        s.won = n
+        s.m = 1
+        return s
+    }
+
+    @Test func resetClearsStatsAndHistoryButKeepsDailies() {
+        var r = Records(stats: ["easy": won(.easy, 4)],
+                        history: [HistoryEntry(d: "2026-12-01", lv: .easy, t: 300, s: 900, m: 0, r: .won, daily: nil, at: 100)],
+                        daily: ["2026-12-01": DailyResult(time: 300, score: 900, level: .easy)])
+        r.resetStats()
+        #expect(r[.easy] == LevelStats())
+        #expect(r.history.isEmpty)
+        #expect(r.daily.count == 1)
+        #expect(r.resetAt > 0)
+    }
+
+    @Test func newestResetWinsInBothDirections() {
+        let before = HistoryEntry(d: "2026-12-01", lv: .easy, t: 300, s: 900, m: 0, r: .won, daily: nil, at: 100)
+        let after = HistoryEntry(d: "2026-12-02", lv: .easy, t: 280, s: 950, m: 0, r: .won, daily: nil, at: 700)
+        // the other device never saw the reset at 500, and played one game since
+        let old = Records(stats: ["easy": won(.easy, 9)], history: [before, after])
+        let fresh = Records(stats: [:], history: [], resetAt: 500)
+        for merged in [fresh.merged(with: old), old.merged(with: fresh)] {
+            #expect(merged.resetAt == 500)
+            #expect(merged[.easy].won == 0)
+            #expect(merged.history == [after])
+        }
+        // two copies that both know the reset merge as before
+        let both = Records(stats: ["easy": won(.easy, 2)], resetAt: 500)
+        #expect(both.merged(with: fresh)[.easy].won == 2)
+    }
+
+    @Test func backupRoundTripsAndMatchesTheWebFormat() throws {
+        let values = ["sudoku:settings": "{\"timer\":false}", "sudoku:daily": "{}", "appearance": "dark"]
+        let file = Backup.file(values)
+        let object = try #require(try JSONSerialization.jsonObject(with: file) as? [String: Any])
+        #expect(object["app"] as? String == "sudoku")
+        #expect(object["version"] as? Int == 1)
+        #expect(Backup.values(in: file) == ["sudoku:settings": "{\"timer\":false}", "sudoku:daily": "{}"])
+    }
+
+    @Test func notABackup() {
+        #expect(Backup.values(in: Data("{\"app\":\"other\",\"data\":{}}".utf8)) == nil)
+        #expect(Backup.values(in: Data("nope".utf8)) == nil)
+        let web = Data("{\"app\":\"sudoku\",\"version\":1,\"data\":{\"sudoku:stats\":\"{}\",\"sudoku:x\":3,\"other\":\"a\"}}".utf8)
+        #expect(Backup.values(in: web) == ["sudoku:stats": "{}"])
+    }
+}

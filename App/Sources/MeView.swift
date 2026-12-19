@@ -245,6 +245,7 @@ private struct Summary: View {
 struct StatsView: View {
     @Bindable var app: AppModel
     @AppStorage("me.level") private var levelName = Level.easy.rawValue
+    @State private var askReset = false
 
     private var level: Level { Level(rawValue: levelName) ?? .easy }
 
@@ -254,6 +255,10 @@ struct StatsView: View {
                 header
                 StatsCards(stats: app.records[level], history: app.records.history.filter { $0.lv == level })
                 LastGames(games: Array(app.records.history.filter { $0.lv == level }.suffix(10)))
+                Button("Reset statistics", role: .destructive) { askReset = true }
+                    .font(.body.weight(.medium))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .padding(.top, 10)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -261,6 +266,11 @@ struct StatsView: View {
         .background(Color.appBackground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .animation(.snappy(duration: 0.25), value: levelName)
+        .confirmationDialog("Reset all statistics? This can't be undone.", isPresented: $askReset, titleVisibility: .visible) {
+            Button("Reset", role: .destructive) { withAnimation(.snappy) { app.resetStats() } }
+        } message: {
+            Text("Every level's numbers and your last games go, also on your other devices. Daily puzzles and trophies stay.")
+        }
     }
 
     private var header: some View {

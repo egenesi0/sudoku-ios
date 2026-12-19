@@ -89,13 +89,26 @@ public struct Records: Equatable, Sendable {
     public var stats: [Level: LevelStats]
     public var history: [HistoryEntry]
     public var daily: [String: DailyResult]
+    /// When the stats were last reset (seconds since 1970, 0 never), so a reset on one device
+    /// also clears the stats iCloud brings from the others (see `merged(with:)`).
+    public var resetAt: Double
 
-    public init(stats: [String: LevelStats] = [:], history: [HistoryEntry] = [], daily: [String: DailyResult] = [:]) {
+    public init(stats: [String: LevelStats] = [:], history: [HistoryEntry] = [], daily: [String: DailyResult] = [:],
+                resetAt: Double = 0) {
         var s: [Level: LevelStats] = [:]
         for lv in Level.allCases { s[lv] = stats[lv.rawValue] ?? LevelStats() }
         self.stats = s
         self.history = history
         self.daily = daily
+        self.resetAt = resetAt
+    }
+
+    /// Reset statistics, as in the web game: every level's stats and the history go; the daily
+    /// calendar and its trophies stay.
+    public mutating func resetStats() {
+        for lv in Level.allCases { self[lv] = LevelStats() }
+        history = []
+        resetAt = Self.now()
     }
 
     /// Stats keyed by level name, for saving.

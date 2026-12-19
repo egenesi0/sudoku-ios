@@ -30,7 +30,8 @@ final class AppModel {
         let stats: [String: LevelStats] = Self.load(defaults, "stats") ?? [:]
         let history: [HistoryEntry] = Self.load(defaults, "history") ?? []
         let daily: [String: DailyResult] = Self.load(defaults, "daily") ?? [:]
-        records = Records(stats: stats, history: history, daily: daily)
+        records = Records(stats: stats, history: history, daily: daily,
+                          resetAt: defaults.double(forKey: Self.resetKey))
         game = Self.load(defaults, "game")
         stampExisting()
         applyFeedback()
@@ -160,7 +161,46 @@ final class AppModel {
         save("stats", records.statsByName)
         save("history", records.history)
         save("daily", records.daily)
+        defaults.set(records.resetAt, forKey: Self.resetKey)
         if !applyingCloud { pushRecords() }
+    }
+
+    /// When the stats were last reset (Records.resetAt). Not a sudoku:* key: the web game has no reset time.
+    static let resetKey = "stats.reset"
+
+    // MARK: Your data
+
+    /// Reset statistics (Statistics page): stats and history go, here and on the other devices.
+    func resetStats() {
+        records.resetStats()
+        saveRecords()
+    }
+
+    /// The progress file of Settings > Your data, the same as the web and Android game's Export.
+    func progressFile() -> Data {
+        var values: [String: String] = [:]
+        for name in ["settings", "stats", "history", "daily", "game"] {
+            if let s = defaults.string(forKey: "sudoku:" + name) { values["sudoku:" + name] = s }
+        }
+        return Backup.file(values)
+    }
+
+    /// Brings in a progress file (from here, the web or Android). Unlike the web game's Import it
+    /// adds to what is here instead of replacing it: the file's games, stats and dailies are merged
+    /// in with the iCloud rules, its settings are taken, and its unfinished game only if none is
+    /// in progress here. False if the file isn't a progress file.
+    func importProgress(_ file: Data) -> Bool {
+        guard let values = Backup.values(in: file) else { return false }
+        func value<T: Decodable>(_ name: String) -> T? { values["sudoku:" + name].flatMap(Self.decode) }
+        if let s: GameSettings = value("settings") { settings = s }
+        if let g: Game = value("game"), !g.isOver, resumable == nil { update(g) }
+        // the file counts as played after any reset here, so its games aren't dropped
+        let theirs = Records(stats: value("stats") ?? [:], history: value("history") ?? [],
+                             daily: value("daily") ?? [:], resetAt: records.resetAt)
+        records = records.merged(with: theirs)
+        saveRecords()
+        rescheduleReminders()
+        return true
     }
 
     static func load<T: Decodable>(_ d: UserDefaults, _ name: String) -> T? {

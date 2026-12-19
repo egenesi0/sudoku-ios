@@ -7,6 +7,8 @@
 //   current streak comes from the copy that changed last.
 // - History: union of both lists, oldest first, the last 50 kept.
 // - Dailies: union by date; if both solved the same day, the higher score stays.
+// - Reset statistics: the newest reset wins. A copy from before it loses its stats and the
+//   games it played before the reset, then the rules above apply.
 
 import SudokuEngine
 
@@ -52,11 +54,14 @@ extension LevelStats {
 extension Records {
     /// This device's records and another copy's, as one.
     public func merged(with o: Records) -> Records {
-        var r = self
-        for lv in Level.allCases { r[lv] = self[lv].merged(with: o[lv]) }
+        let reset = max(resetAt, o.resetAt)
+        let here = after(reset), there = o.after(reset)
+        var r = here
+        r.resetAt = reset
+        for lv in Level.allCases { r[lv] = here[lv].merged(with: there[lv]) }
 
         var seen = Set<HistoryEntry>()
-        let all = (history + o.history).filter { seen.insert($0).inserted }
+        let all = (here.history + there.history).filter { seen.insert($0).inserted }
         // stable: entries of the same day keep their order, this device's first
         let ordered = all.enumerated().sorted { a, b in
             let ka = (a.element.d, a.element.at ?? 0), kb = (b.element.d, b.element.at ?? 0)
@@ -64,11 +69,21 @@ extension Records {
         }.map(\.element)
         r.history = Array(ordered.suffix(Self.historyLimit))
 
-        for (date, theirs) in o.daily {
+        for (date, theirs) in there.daily {
             if let mine = r.daily[date], mine.score >= theirs.score { continue }
             r.daily[date] = theirs
         }
         return r
     }
-}
 
+    /// This copy as it stands after a reset at `reset`: unchanged if it already knows about it,
+    /// otherwise without its stats and the games it played before.
+    private func after(_ reset: Double) -> Records {
+        guard resetAt < reset else { return self }
+        var r = self
+        for lv in Level.allCases { r[lv] = LevelStats() }
+        r.history = history.filter { ($0.at ?? 0) > reset }
+        r.resetAt = reset
+        return r
+    }
+}
