@@ -334,7 +334,7 @@ private struct MonthProgress: View {
     var daily: [String: DailyResult]
 
     var body: some View {
-        let cal = Calendar.current
+        let cal = Calendar.gregorian
         let days = cal.range(of: .day, in: .month, for: .now)?.count ?? 30
         let month = String(DateKey.today.prefix(7))
         let solved = daily.keys.filter { $0.hasPrefix(month) }.count
@@ -435,9 +435,8 @@ private struct StatsCards: View {
     }
 
     private func shortDate(_ key: String) -> String {
-        let p = key.split(separator: "-").compactMap { Int($0) }
-        guard p.count == 3, let d = Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) else { return key }
-        return d.formatted(.dateTime.day().month(.abbreviated))
+        guard let d = DateKey.date(key) else { return key }
+        return d.formatted(.gregorian.day().month(.abbreviated))
     }
 }
 
@@ -496,7 +495,7 @@ struct Trophies: View {
     }
 
     /// Dailies solved in a row up to today (or yesterday, while today's is still open).
-    static func dailyStreak(_ daily: [String: DailyResult], calendar cal: Calendar = .current) -> Int {
+    static func dailyStreak(_ daily: [String: DailyResult], calendar cal: Calendar = .gregorian) -> Int {
         var day = Date.now
         if daily[DateKey.string(for: day)] == nil, let y = cal.date(byAdding: .day, value: -1, to: day) { day = y }
         var n = 0
@@ -541,9 +540,8 @@ struct Trophies: View {
     }
 
     private func monthTitle(_ mk: String) -> String {
-        let p = mk.split(separator: "-").compactMap { Int($0) }
-        guard p.count == 2, let d = Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: 1)) else { return mk }
-        return d.formatted(.dateTime.month(.abbreviated).year())
+        guard let d = DateKey.date(mk) else { return mk }
+        return d.formatted(.gregorian.month(.abbreviated).year())
     }
 }
 

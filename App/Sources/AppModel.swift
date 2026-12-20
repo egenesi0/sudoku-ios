@@ -164,7 +164,7 @@ final class AppModel {
             HistoryEntry(d: DateKey.string(for: Calendar.current.date(byAdding: .day, value: k - 10, to: .now)!),
                          lv: level, t: t == 0 ? 400 : t, s: 1200, m: t == 0 ? 3 : 0, r: t == 0 ? .lost : .won, daily: nil)
         }
-        let cal = Calendar.current
+        let cal = Calendar.gregorian
         let day = cal.component(.day, from: .now)
         for k in 1..<day where k % 4 != 0 {
             let d = cal.date(byAdding: .day, value: -k, to: .now)!

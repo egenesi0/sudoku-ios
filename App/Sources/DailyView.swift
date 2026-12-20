@@ -218,7 +218,7 @@ struct DailyMonth: Equatable {
     /// The first day of the month.
     let first: Date
     private static var calendar: Calendar {
-        var c = Calendar.current
+        var c = Calendar.gregorian
         c.firstWeekday = 2 // Monday first, as the web game
         return c
     }
@@ -233,7 +233,7 @@ struct DailyMonth: Equatable {
         DailyMonth(containing: Self.calendar.date(byAdding: .month, value: months, to: first) ?? first)
     }
 
-    var title: String { first.formatted(.dateTime.month(.wide).year()) }
+    var title: String { first.formatted(.gregorian.month(.wide).year()) }
 
     /// Empty cells before the 1st (Monday first).
     var offset: Int { (Self.calendar.component(.weekday, from: first) + 5) % 7 }
@@ -264,8 +264,7 @@ struct DailyMonth: Equatable {
     }
 
     static func longDate(_ key: String) -> String {
-        let parts = key.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3, let date = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return key }
-        return date.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        guard let date = DateKey.date(key) else { return key }
+        return date.formatted(.gregorian.weekday(.wide).day().month(.wide))
     }
 }
