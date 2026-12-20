@@ -21,6 +21,18 @@ public struct LevelStats: Codable, Equatable, Sendable {
     /// When this level's stats last changed (seconds since 1970), for iCloud sync. Not in 1.x data.
     public var m: Double?
 
+    // Ranked: the same, counting only games that weren't relaxed (Game.relaxed), for the Game
+    // Center leaderboards and skill achievements. They start at 0 in data from before they existed.
+
+    /// Best time of a game that wasn't relaxed, in seconds, 0 = none yet.
+    public var rankedBestTime = 0
+    /// Wins with no mistakes in games that weren't relaxed.
+    public var rankedPerfect = 0
+    /// Wins in a row counting only games that weren't relaxed. A relaxed win leaves it as it is;
+    /// a loss or a game given up ends it, like `streak`.
+    public var rankedStreak = 0
+    public var rankedBestStreak = 0
+
     public init() {}
 
     public init(from decoder: Decoder) throws {
@@ -35,6 +47,10 @@ public struct LevelStats: Codable, Equatable, Sendable {
         bestStreak = try c.decodeIfPresent(Int.self, forKey: .bestStreak) ?? 0
         bestScore = try c.decodeIfPresent(Int.self, forKey: .bestScore) ?? 0
         m = try c.decodeIfPresent(Double.self, forKey: .m)
+        rankedBestTime = try c.decodeIfPresent(Int.self, forKey: .rankedBestTime) ?? 0
+        rankedPerfect = try c.decodeIfPresent(Int.self, forKey: .rankedPerfect) ?? 0
+        rankedStreak = try c.decodeIfPresent(Int.self, forKey: .rankedStreak) ?? 0
+        rankedBestStreak = try c.decodeIfPresent(Int.self, forKey: .rankedBestStreak) ?? 0
     }
 }
 
@@ -138,6 +154,7 @@ public struct Records: Equatable, Sendable {
     /// A game ended unfinished (lost, or given up for another one): the level's streak ends.
     public mutating func ended(_ g: Game, _ result: GameResult, today: String) {
         self[g.level].streak = 0
+        self[g.level].rankedStreak = 0
         self[g.level].m = Self.now()
         record(g, result, today: today)
     }
@@ -157,6 +174,12 @@ public struct Records: Equatable, Sendable {
         s.streak += 1
         s.bestStreak = max(s.bestStreak, s.streak)
         s.bestScore = max(s.bestScore, g.score)
+        if !g.relaxed {
+            if s.rankedBestTime == 0 || g.time < s.rankedBestTime { s.rankedBestTime = g.time }
+            if g.mistakes == 0 { s.rankedPerfect += 1 }
+            s.rankedStreak += 1
+            s.rankedBestStreak = max(s.rankedBestStreak, s.rankedStreak)
+        }
         s.m = Self.now()
         self[g.level] = s
         record(g, .won, today: today)

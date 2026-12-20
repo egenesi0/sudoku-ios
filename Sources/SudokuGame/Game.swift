@@ -1,14 +1,17 @@
 // Game.swift
 // One game in progress and its rules: placing, notes, erase, undo, mistakes, scoring, win and
 // loss. Port of the game logic in sudoku-game js/game.js (newGame, place, toggleNote, erase,
-// undo, win, lose, second chance). The type encodes to the same JSON as the web game's
-// `sudoku:game` key, so saved games move between the web, Android and iOS.
+// undo, win, lose, second chance, rewarded videos, relaxed games). The type encodes to the same
+// JSON as the web game's `sudoku:game` key, so saved games move between the web, Android and iOS.
 
 import SudokuEngine
 
 public enum GameRules {
     public static let maxMistakes = 3
     public static let hintsPerGame = 3
+    /// Extra hints a game can earn with rewarded videos once the free ones are used (game.js
+    /// AD_HINTS_PER_GAME).
+    public static let adHintsPerGame = 3
     public static let historyLimit = 300
 
     /// A finish under this many seconds earns a time bonus (game.js PAR_TIME).
@@ -68,16 +71,24 @@ public struct Game: Codable, Equatable, Sendable {
     public var history: [[CellSnapshot]]
     public var mistakes: Int
     public var hints: Int
+    /// Hints earned with a rewarded video in this game. Not in older saves (0).
+    public var adHints: Int
+    /// Continues after the third mistake earned with a rewarded video. Not in older saves (0).
+    public var adContinues: Int
     /// Seconds played.
     public var time: Int
     public var score: Int
     /// The second chance after a loss has been used.
     public var second: Bool
+    /// Played at some point with Show mistakes or Mistake limit off (game.js isRelaxed). Sticky:
+    /// it stays set for the rest of the game. Relaxed games count in the stats on the device but
+    /// not for the Game Center leaderboards and skill achievements. Not in older saves (false).
+    public var relaxed: Bool
     public var paused: Bool
     public var lost: Bool
     public var won: Bool
 
-    public init(_ p: Puzzle, mode: GameMode = .classic, date: String? = nil) {
+    public init(_ p: Puzzle, mode: GameMode = .classic, date: String? = nil, relaxed: Bool = false) {
         self.mode = mode
         self.date = date
         level = p.level
@@ -90,22 +101,60 @@ public struct Game: Codable, Equatable, Sendable {
         history = []
         mistakes = 0
         hints = GameRules.hintsPerGame
+        adHints = 0
+        adContinues = 0
         time = 0
         score = 0
         second = false
+        self.relaxed = relaxed
         paused = false
         lost = false
         won = false
     }
 
-    /// A new classic game.
-    public static func new(_ level: Level, seed: UInt32 = UInt32.random(in: .min ... .max)) -> Game {
-        Game(generate(level, seed: seed))
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        mode = try c.decode(GameMode.self, forKey: .mode)
+        date = try c.decodeIfPresent(String.self, forKey: .date)
+        level = try c.decode(Level.self, forKey: .level)
+        seed = try c.decode(UInt32.self, forKey: .seed)
+        puzzle = try c.decode([Int].self, forKey: .puzzle)
+        solution = try c.decode([Int].self, forKey: .solution)
+        values = try c.decode([Int].self, forKey: .values)
+        notes = try c.decode([Int].self, forKey: .notes)
+        scored = try c.decode([Int].self, forKey: .scored)
+        history = try c.decode([[CellSnapshot]].self, forKey: .history)
+        mistakes = try c.decode(Int.self, forKey: .mistakes)
+        hints = try c.decode(Int.self, forKey: .hints)
+        adHints = try c.decodeIfPresent(Int.self, forKey: .adHints) ?? 0
+        adContinues = try c.decodeIfPresent(Int.self, forKey: .adContinues) ?? 0
+        time = try c.decode(Int.self, forKey: .time)
+        score = try c.decode(Int.self, forKey: .score)
+        second = try c.decode(Bool.self, forKey: .second)
+        relaxed = try c.decodeIfPresent(Bool.self, forKey: .relaxed) ?? false
+        paused = try c.decode(Bool.self, forKey: .paused)
+        lost = try c.decode(Bool.self, forKey: .lost)
+        won = try c.decode(Bool.self, forKey: .won)
+    }
+
+    /// A new classic game. `relaxed` when it starts with Show mistakes or Mistake limit off.
+    public static func new(_ level: Level, seed: UInt32 = UInt32.random(in: .min ... .max), relaxed: Bool = false) -> Game {
+        Game(generate(level, seed: seed), relaxed: relaxed)
     }
 
     /// The daily for a date, or nil before the first daily.
-    public static func daily(_ dateKey: String) -> Game? {
-        Daily.puzzle(for: dateKey).map { Game($0, mode: .daily, date: dateKey) }
+    public static func daily(_ dateKey: String, relaxed: Bool = false) -> Game? {
+        Daily.puzzle(for: dateKey).map { Game($0, mode: .daily, date: dateKey, relaxed: relaxed) }
+    }
+
+    /// The settings the game is played with, now: Show mistakes or Mistake limit off makes it
+    /// relaxed for good (game.js, the settings toggles). A won game stays as it was. True when
+    /// this just made it relaxed, so the caller saves it.
+    @discardableResult
+    public mutating func note(_ settings: GameSettings) -> Bool {
+        guard !won, !relaxed, settings.isRelaxed else { return false }
+        relaxed = true
+        return true
     }
 
     // MARK: State
@@ -255,6 +304,31 @@ public struct Game: Codable, Equatable, Sendable {
     /// The second chance after a loss: one more mistake allowed, once per game.
     public var canTakeSecondChance: Bool { lost && !second }
 
+    // MARK: Rewarded videos
+
+    /// The free hints are used up and a video can still earn one more (at most
+    /// `GameRules.adHintsPerGame` a game). Also while paused: going to the background during the
+    /// video pauses the game, and the reward still counts.
+    public var canEarnAdHint: Bool { !isOver && hints <= 0 && adHints < GameRules.adHintsPerGame }
+
+    /// Extra hints a video can still earn in this game.
+    public var adHintsLeft: Int { max(0, GameRules.adHintsPerGame - adHints) }
+
+    /// A video was watched for a hint: one more to spend.
+    public mutating func earnAdHint() {
+        guard canEarnAdHint else { return }
+        adHints += 1
+        hints += 1
+    }
+
+    /// A video was watched after the third mistake: the second chance, counted as a video continue.
+    /// Doesn't make the game relaxed.
+    public mutating func continueAfterAd() {
+        guard canTakeSecondChance else { return }
+        adContinues += 1
+        takeSecondChance()
+    }
+
     public mutating func takeSecondChance() {
         guard canTakeSecondChance else { return }
         second = true
@@ -262,17 +336,21 @@ public struct Game: Codable, Equatable, Sendable {
         mistakes = GameRules.maxMistakes - 1
     }
 
-    /// Starts the same puzzle again from the beginning.
-    public mutating func restart() {
+    /// Starts the same puzzle again from the beginning. `relaxed` as for a new game: the settings
+    /// it starts with.
+    public mutating func restart(relaxed: Bool = false) {
         values = puzzle
         notes = Array(repeating: 0, count: 81)
         scored = Array(repeating: 0, count: 81)
         history = []
         mistakes = 0
         hints = GameRules.hintsPerGame
+        adHints = 0
+        adContinues = 0
         time = 0
         score = 0
         second = false
+        self.relaxed = relaxed
         lost = false
         won = false
         paused = false
