@@ -8,19 +8,28 @@ enum MePage: Hashable {
     case stats, trophies, settings
 }
 
-/// The Me tab: a native grouped list. A summary of every level on top, then Statistics,
-/// Trophies and Settings, each on its own page, and the tip jar, how to play, rating and the
-/// web game.
+/// The Me tab: a native grouped list. A summary of every level on top, then Statistics and
+/// Trophies on their own pages, Game Center's leaderboards and achievements, the iCloud switch,
+/// Settings and how to play, and the tip jar, rating and the web game.
 struct MeView: View {
     @Bindable var app: AppModel
     @Bindable var router: Router
     @State private var showTips = Launch.screen == "tips"
+    @AppStorage(AppModel.cloudEnabledKey) private var cloudOn = true
     @Environment(\.requestReview) private var requestReview
 
     private var stats: [LevelStats] { Level.allCases.map { app.records[$0] } }
     private var won: Int { stats.map(\.won).reduce(0, +) }
     private var started: Int { stats.map(\.started).reduce(0, +) }
-    private var trophies: Int { Trophies.earned(app.records.daily).count }
+    /// Daily months plus unlocked levels, as Android counts them.
+    private var trophies: Int {
+        Trophies.earned(app.records.daily).count + Unlocks.lockable.filter { app.records.trophies[$0.rawValue] != nil }.count
+    }
+    private var gameCenter: GameCenter { .shared }
+    /// Game Center's count once it has said, else what the records show.
+    private var achievementsDone: Int {
+        gameCenter.completed ?? GameCenterGoals.progress(app.records).values.filter { $0 >= 100 }.count
+    }
 
     var body: some View {
         List {
@@ -47,7 +56,7 @@ struct MeView: View {
                     }
                 }
                 NavigationLink(value: MePage.trophies) {
-                    MeRow(icon: "trophy", title: "Trophies", note: "Solve every daily of a month") {
+                    MeRow(icon: "trophy", title: "Trophies", note: "Unlock levels, solve every daily of a month") {
                         Text(verbatim: "\(trophies)")
                     }
                 }
@@ -55,8 +64,41 @@ struct MeView: View {
             .listRowBackground(Color.card)
 
             Section {
+                if gameCenter.signedIn || Launch.isScreenshot {
+                    Button { gameCenter.open(.leaderboards) } label: {
+                        MeRow(icon: "list.number", title: "Leaderboards", note: "Best times and daily streak") {
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                        }
+                    }
+                    Button { gameCenter.open(.achievements) } label: {
+                        MeRow(icon: "rosette", title: "Achievements", note: achievementsNote) {
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                        }
+                    }
+                } else {
+                    MeRow(icon: "gamecontroller", title: "Game Center", note: "Sign in to Game Center in the Settings app") {
+                        EmptyView()
+                    }
+                }
+            } header: { MeHeader("Game Center") }
+            .listRowBackground(Color.card)
+
+            Section {
+                MeRow(icon: "icloud", title: "Sync with iCloud", note: cloudNote) {
+                    Toggle("Sync with iCloud", isOn: Binding(
+                        get: { cloudOn },
+                        set: { on in
+                            cloudOn = on
+                            app.setCloud(enabled: on)
+                        }))
+                    .labelsHidden()
+                }
+            } header: { MeHeader("iCloud") }
+            .listRowBackground(Color.card)
+
+            Section {
                 NavigationLink(value: MePage.settings) {
-                    MeRow(icon: "gearshape", title: "Settings", note: "Reminder, game, sound and iCloud") { EmptyView() }
+                    MeRow(icon: "gearshape", title: "Settings", note: "Reminder, game and sound") { EmptyView() }
                 }
                 Button { router.showOnboarding = true } label: {
                     MeRow(icon: "questionmark.circle", title: "How to play", note: nil) { EmptyView() }
@@ -89,17 +131,27 @@ struct MeView: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .toolbar(.hidden, for: .navigationBar)
         .foregroundStyle(Color.primary)
         .navigationDestination(for: MePage.self) { page in
             switch page {
             case .stats: StatsView(app: app)
-            case .trophies: TrophiesView(daily: app.records.daily)
+            case .trophies: TrophiesView(records: app.records)
             case .settings: SettingsView(app: app, router: router)
             }
         }
         .sheet(isPresented: $showTips) { TipJarSheet() }
+    }
+
+    private var achievementsNote: LocalizedStringKey {
+        "\(achievementsDone) of \(GameCenterGoals.achievements.count) earned"
+    }
+
+    private var cloudNote: LocalizedStringKey {
+        AppModel.cloudAvailable || Launch.isScreenshot
+            ? "Progress and settings on all your devices"
+            : "Sign in to iCloud in the Settings app"
     }
 
     static var version: String {
@@ -196,6 +248,7 @@ private struct Summary: View {
 struct StatsView: View {
     @Bindable var app: AppModel
     @AppStorage("me.level") private var levelName = Level.easy.rawValue
+    @State private var askReset = false
 
     private var level: Level { Level(rawValue: levelName) ?? .easy }
 
@@ -205,13 +258,22 @@ struct StatsView: View {
                 header
                 StatsCards(stats: app.records[level], history: app.records.history.filter { $0.lv == level })
                 LastGames(games: Array(app.records.history.filter { $0.lv == level }.suffix(10)))
+                Button("Reset statistics", role: .destructive) { askReset = true }
+                    .font(.body.weight(.medium))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .padding(.top, 10)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .navigationBarTitleDisplayMode(.inline)
         .animation(.snappy(duration: 0.25), value: levelName)
+        .confirmationDialog("Reset all statistics? This can't be undone.", isPresented: $askReset, titleVisibility: .visible) {
+            Button("Reset", role: .destructive) { withAnimation(.snappy) { app.resetStats() } }
+        } message: {
+            Text("Every level's numbers and your last games go, also on your other devices. Daily puzzles and trophies stay.")
+        }
     }
 
     private var header: some View {
@@ -241,9 +303,11 @@ struct StatsView: View {
     }
 }
 
-/// The daily trophies on their own page: this month's progress, then every month earned.
+/// The trophies on their own page: the four level trophies, then this month's dailies and
+/// every month earned.
 struct TrophiesView: View {
-    var daily: [String: DailyResult]
+    var records: Records
+    private var daily: [String: DailyResult] { records.daily }
 
     var body: some View {
         ScrollView {
@@ -253,13 +317,14 @@ struct TrophiesView: View {
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 8)
+                LevelTrophies(records: records)
                 MonthProgress(daily: daily)
                 Trophies(daily: daily)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -269,7 +334,7 @@ private struct MonthProgress: View {
     var daily: [String: DailyResult]
 
     var body: some View {
-        let cal = Calendar.current
+        let cal = Calendar.gregorian
         let days = cal.range(of: .day, in: .month, for: .now)?.count ?? 30
         let month = String(DateKey.today.prefix(7))
         let solved = daily.keys.filter { $0.hasPrefix(month) }.count
@@ -370,9 +435,8 @@ private struct StatsCards: View {
     }
 
     private func shortDate(_ key: String) -> String {
-        let p = key.split(separator: "-").compactMap { Int($0) }
-        guard p.count == 3, let d = Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) else { return key }
-        return d.formatted(.dateTime.day().month(.abbreviated))
+        guard let d = DateKey.date(key) else { return key }
+        return d.formatted(.gregorian.day().month(.abbreviated))
     }
 }
 
@@ -427,17 +491,11 @@ struct Trophies: View {
 
     /// Months (YYYY-MM, newest first) with every daily solved.
     static func earned(_ daily: [String: DailyResult]) -> [String] {
-        let months = Set(daily.keys.map { String($0.prefix(7)) })
-        return months.sorted(by: >).filter { mk in
-            let p = mk.split(separator: "-").compactMap { Int($0) }
-            guard p.count == 2, let first = Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: 1)),
-                  let n = Calendar.current.range(of: .day, in: .month, for: first)?.count else { return false }
-            return (1...n).allSatisfy { daily[String(format: "%@-%02d", mk, $0)] != nil }
-        }
+        DailyCalendar.completedMonths(daily)
     }
 
     /// Dailies solved in a row up to today (or yesterday, while today's is still open).
-    static func dailyStreak(_ daily: [String: DailyResult], calendar cal: Calendar = .current) -> Int {
+    static func dailyStreak(_ daily: [String: DailyResult], calendar cal: Calendar = .gregorian) -> Int {
         var day = Date.now
         if daily[DateKey.string(for: day)] == nil, let y = cal.date(byAdding: .day, value: -1, to: day) { day = y }
         var n = 0
@@ -482,9 +540,8 @@ struct Trophies: View {
     }
 
     private func monthTitle(_ mk: String) -> String {
-        let p = mk.split(separator: "-").compactMap { Int($0) }
-        guard p.count == 2, let d = Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: 1)) else { return mk }
-        return d.formatted(.dateTime.month(.abbreviated).year())
+        guard let d = DateKey.date(mk) else { return mk }
+        return d.formatted(.gregorian.month(.abbreviated).year())
     }
 }
 

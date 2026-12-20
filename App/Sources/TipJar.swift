@@ -53,9 +53,12 @@ final class TipJar {
     }
 }
 
+/// The sheet fits its content (no blank space under it) and closes with a swipe down, so it has
+/// no close button.
 struct TipJarSheet: View {
     @State private var jar = TipJar()
-    @Environment(\.dismiss) private var dismiss
+    /// The content's height, for the sheet's detent.
+    @State private var height: CGFloat = 520
 
     private let rows: [(id: String, icon: String, title: LocalizedStringKey, note: LocalizedStringKey)] = [
         (TipJar.ids[0], "cup.and.saucer", "Coffee", "A small thank you"),
@@ -64,18 +67,27 @@ struct TipJarSheet: View {
     ]
 
     var body: some View {
+        ScrollView {
+            content
+                .padding(.horizontal, 20)
+                .padding(.top, 28)
+                .padding(.bottom, 20)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .task { await jar.load() }
+        .presentationDetents([.height(height)])
+        .presentationDragIndicator(.visible)
+        .presentationCornerRadius(32)
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top) {
-                Text("Support the\ndevelopment")
-                    .font(.syne(.extraBold, size: 30, relativeTo: .title))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                Spacer()
-                Button("Close", systemImage: "xmark") { dismiss() }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-            }
+            Text("Support the\ndevelopment")
+                .font(.syne(.extraBold, size: 30, relativeTo: .title))
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
             Text("Sudoku has no ads and no subscriptions, and everything is free. If you enjoy it, a tip helps keep it that way.")
                 .font(.subheadline)
                 .foregroundStyle(Color.textSecondary)
@@ -127,11 +139,7 @@ struct TipJarSheet: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
             }
         }
-        .padding(20)
         .animation(.snappy, value: jar.count)
-        .task { await jar.load() }
-        .presentationDetents([.fraction(0.8), .large])
-        .presentationCornerRadius(32)
     }
 
     /// Screenshots (-screen tips) run without the App Store, so they show sample prices.

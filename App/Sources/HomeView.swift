@@ -34,7 +34,7 @@ struct HomeView: View {
         .background {
             FadedBoard().ignoresSafeArea()
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .toolbar(.hidden, for: .navigationBar)
         // a one-screen layout: past this the cards can't fit their words
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -55,10 +55,14 @@ struct HomeView: View {
 
     private var levelMenu: some View {
         ForEach(Level.allCases, id: \.self) { lv in
-            let best = app.records[lv].bestTime
-            Button { start(lv) } label: {
-                Text(lv.title)
-                if best > 0 { Text("Best \(formatTime(best))") }
+            if app.isOpen(lv) {
+                let best = app.records[lv].bestTime
+                Button { start(lv) } label: {
+                    Text(lv.title)
+                    if best > 0 { Text("Best \(formatTime(best))") }
+                }
+            } else {
+                LockedLevelItem(level: lv, records: app.records)
             }
         }
     }
@@ -83,7 +87,7 @@ struct HomeView: View {
                         Image(systemName: "play.fill")
                             .font(.body)
                     }
-                    .foregroundStyle(Color.appBackground)
+                    .foregroundStyle(.appBackground)
                     .padding(.leading, 24).padding(.trailing, 22)
                     .frame(maxWidth: .infinity, minHeight: 64)
                     .background(Color.primary, in: .capsule)
@@ -146,8 +150,8 @@ struct DailyCard: View {
         let solved = app.todaysDaily
         let current = app.game.flatMap { $0.mode == .daily && $0.date == key && !$0.isOver ? $0 : nil }
         VStack(spacing: 0) {
-            CalendarTile(day: Calendar.current.component(.day, from: .now))
-            Text(Date.now.formatted(.dateTime.weekday(.wide)).uppercased() + " · " + Date.now.formatted(.dateTime.month(.wide)).uppercased())
+            CalendarTile(day: Calendar.gregorian.component(.day, from: .now))
+            Text(Date.now.formatted(.dateTime.weekday(.wide)).uppercased() + " · " + Date.now.formatted(.gregorian.month(.wide)).uppercased())
                 .font(.caption2.weight(.semibold)).tracking(1.4)
                 .foregroundStyle(Color.textSecondary)
                 .lineLimit(1)

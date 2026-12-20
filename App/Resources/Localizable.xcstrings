@@ -274,6 +274,108 @@
         }
       }
     },
+    "%lld of %lld": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld di %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sur %2$lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld中%1$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld %@ wins": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld di %2$lld vittorie a %3$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sur %2$lld victoires en %3$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld Siegen auf %3$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld victorias en %3$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%3$@で%2$lld勝中%1$lld勝"
+          }
+        }
+      }
+    },
+    "%lld of %lld earned": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld di %2$lld ottenuti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sur %2$lld obtenus"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld erreicht"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld conseguidos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld個中%1$lld個を達成"
+          }
+        }
+      }
+    },
     "%lld with no mistakes": {
       "localizations": {
         "it": {
@@ -410,6 +512,74 @@
         }
       }
     },
+    "A file to keep or open on another device": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un file da tenere o aprire su un altro dispositivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier à garder ou à ouvrir sur un autre appareil"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Datei zum Aufbewahren oder für ein anderes Gerät"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo para guardar o abrir en otro dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存したり別のデバイスで開いたりできるファイル"
+          }
+        }
+      }
+    },
+    "A hint shows the next step and why. Notes let you pencil in candidates. Every puzzle has one solution.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un suggerimento mostra il passo successivo e il perché. Gli appunti servono a segnare i candidati. Ogni puzzle ha una sola soluzione."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un indice montre la prochaine étape et pourquoi. Les crayonnés servent à noter les candidats. Chaque puzzle n'a qu'une solution."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Tipp zeigt den nächsten Schritt und warum. Mit Notizen trägst du Kandidaten ein. Jedes Rätsel hat genau eine Lösung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pista muestra el siguiente paso y por qué. Las notas sirven para anotar candidatos. Cada puzle tiene una sola solución."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヒントは次のステップとその理由を表示します。メモで候補の数字を書き込めます。どのパズルも答えは1つだけです。"
+          }
+        }
+      }
+    },
     "A new puzzle every day. Keep your streak going.": {
       "localizations": {
         "it": {
@@ -542,6 +712,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "難しい一手：ペアや並んだ候補で他のマスを除外すると、ここには%lldしか入りません。"
+          }
+        }
+      }
+    },
+    "Achievements": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obiettivi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Succès"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfolge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logros"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "達成項目"
+          }
+        }
+      }
+    },
+    "Ad privacy choices": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scelte sulla privacy degli annunci"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choix de confidentialité des annonces"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzoptionen für Werbung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones de privacidad de anuncios"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告のプライバシー設定"
+          }
+        }
+      }
+    },
+    "Adds a file's games to the ones here": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiunge le partite di un file a quelle qui"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute les parties d’un fichier à celles-ci"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügt die Spiele einer Datei zu diesen hinzu"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade las partidas de un archivo a las de aquí"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルのゲームをここに追加"
           }
         }
       }
@@ -712,6 +984,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "平均"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indietro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrás"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る"
           }
         }
       }
@@ -916,6 +1222,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "ベストタイム"
+          }
+        }
+      }
+    },
+    "Best times and daily streak": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempi migliori e serie di sfide"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meilleurs temps et série de défis"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestzeiten und Tagesserie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejores tiempos y racha de retos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ベストタイムとデイリー連続"
           }
         }
       }
@@ -1498,6 +1838,40 @@
         }
       }
     },
+    "Each one needs the numbers 1 to 9, once each. The highlighted row and box are the ones to check.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ognuno deve contenere i numeri da 1 a 9, una volta sola. La riga e il riquadro evidenziati sono quelli da controllare."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chacune doit contenir les chiffres de 1 à 9, une seule fois. La ligne et la case en surbrillance sont celles à vérifier."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede braucht die Zahlen 1 bis 9, jede genau einmal. Die markierte Zeile und der Block sind die, die du prüfen solltest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada una necesita los números del 1 al 9, una sola vez. La fila y el recuadro resaltados son los que hay que revisar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "それぞれに1〜9の数字が1つずつ入ります。ハイライトされた行と枠を確かめましょう。"
+          }
+        }
+      }
+    },
     "Easy": {
       "localizations": {
         "it": {
@@ -1566,36 +1940,70 @@
         }
       }
     },
-    "Every puzzle has one solution you can reach without guessing. Stuck? A hint shows the next step and why.": {
+    "Every level's numbers and your last games go, also on your other devices. Daily puzzles and trophies stay.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ogni puzzle ha una sola soluzione, che si trova senza tirare a indovinare. Bloccato? Un aiuto mostra il passo successivo e il perché."
+            "value": "Spariscono i numeri di ogni livello e le ultime partite, anche sugli altri dispositivi. Sfide e trofei restano."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque grille a une seule solution, que l’on trouve sans deviner. Bloqué ? Un indice montre l’étape suivante et pourquoi."
+            "value": "Les chiffres de chaque niveau et vos dernières parties disparaissent, aussi sur vos autres appareils. Les défis et trophées restent."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedes Rätsel hat genau eine Lösung, die du ohne Raten findest. Festgefahren? Ein Tipp zeigt den nächsten Schritt und warum."
+            "value": "Die Zahlen jeder Stufe und deine letzten Spiele verschwinden, auch auf deinen anderen Geräten. Tagesrätsel und Trophäen bleiben."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada sudoku tiene una única solución a la que se llega sin adivinar. ¿Atascado? Una pista muestra el siguiente paso y por qué."
+            "value": "Se borran los números de cada nivel y tus últimas partidas, también en tus otros dispositivos. Los retos y trofeos se quedan."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "どのパズルも答えは1つで、当て推量なしで解けます。行き詰まったら、ヒントが次の一手と理由を示します。"
+            "value": "各レベルの記録と最近のゲームが、ほかのデバイスでも消去されます。デイリーとトロフィーは残ります。"
+          }
+        }
+      }
+    },
+    "Every row, column and **box.**": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni riga, colonna e **riquadro.**"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque ligne, colonne et **case.**"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Zeile, Spalte und **jeder Block.**"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada fila, columna y **recuadro.**"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての行、列、**枠**に"
           }
         }
       }
@@ -1630,6 +2038,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "エキスパート"
+          }
+        }
+      }
+    },
+    "Export progress": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esporta i progressi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter la progression"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortschritt exportieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar progreso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進行状況を書き出す"
+          }
+        }
+      }
+    },
+    "Extra hint %lld of %lld": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiuto extra %1$lld di %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indice bonus %1$lld sur %2$lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra-Tipp %1$lld von %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pista extra %1$lld de %2$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加ヒント %1$lld/%2$lld"
           }
         }
       }
@@ -1736,36 +2212,36 @@
         }
       }
     },
-    "Fill the grid": {
+    "Fill the **grid.**": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riempi la griglia"
+            "value": "Riempi la **griglia.**"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remplis la grille"
+            "value": "Remplis la **grille.**"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fülle das Raster"
+            "value": "Fülle das **Raster.**"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Completa la cuadrícula"
+            "value": "Rellena la **cuadrícula.**"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "盤面を埋めよう"
+            "value": "**マス目**を埋めよう"
           }
         }
       }
@@ -1940,6 +2416,40 @@
         }
       }
     },
+    "Game Center": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game Center"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game Center"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game Center"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game Center"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game Center"
+          }
+        }
+      }
+    },
     "Game over after 3": {
       "localizations": {
         "it": {
@@ -2038,6 +2548,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "金色の数字が理由です。取り消し線のメモは除外されています。"
+          }
+        }
+      }
+    },
+    "Great!": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evviva!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Super !"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Super!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Genial!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "やった！"
           }
         }
       }
@@ -2348,40 +2892,6 @@
         }
       }
     },
-    "Hold a number to lock it: every empty cell you tap gets that number. Tap it again to unlock.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tieni premuto un numero per bloccarlo: ogni cella vuota che tocchi riceve quel numero. Toccalo di nuovo per sbloccarlo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintiens un chiffre pour le verrouiller : chaque case vide que tu touches le reçoit. Touche-le à nouveau pour le déverrouiller."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Halte eine Zahl gedrückt, um sie zu sperren: Jedes leere Feld, auf das du tippst, bekommt diese Zahl. Tippe erneut, um sie zu entsperren."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantén pulsado un número para bloquearlo: cada casilla vacía que toques recibe ese número. Tócalo otra vez para desbloquearlo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "数字を長押しすると固定され、タップした空きマスにその数字が入ります。もう一度タップで解除します。"
-          }
-        }
-      }
-    },
     "Home": {
       "localizations": {
         "it": {
@@ -2450,36 +2960,70 @@
         }
       }
     },
-    "I solved a %@ Sudoku in %@ with %lld mistakes: %@ points.": {
+    "I solved a %@ Sudoku in %@": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ho risolto un Sudoku %1$@ in %2$@ con %3$lld errori: %4$@ punti."
+            "value": "Ho risolto un Sudoku %1$@ in %2$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "J’ai résolu un Sudoku %1$@ en %2$@ avec %3$lld erreurs : %4$@ points."
+            "value": "J’ai résolu un Sudoku %1$@ en %2$@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ich habe ein Sudoku (%1$@) in %2$@ mit %3$lld Fehlern gelöst: %4$@ Punkte."
+            "value": "Ich habe ein Sudoku (%1$@) in %2$@ gelöst"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "He resuelto un Sudoku %1$@ en %2$@ con %3$lld errores: %4$@ puntos."
+            "value": "He resuelto un Sudoku %1$@ en %2$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "数独（%1$@）を%2$@、ミス%3$lld回でクリアしました：%4$@ポイント。"
+            "value": "数独（%1$@）を%2$@でクリアしました"
+          }
+        }
+      }
+    },
+    "Import progress": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa i progressi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer une progression"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortschritt importieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar progreso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進行状況を読み込む"
           }
         }
       }
@@ -2514,6 +3058,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "プレイ中 · %@"
+          }
+        }
+      }
+    },
+    "Its games, stats and daily puzzles are now part of yours.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le sue partite, statistiche e sfide ora fanno parte delle tue."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses parties, statistiques et défis font maintenant partie des vôtres."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seine Spiele, Statistiken und Tagesrätsel gehören jetzt zu deinen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus partidas, estadísticas y retos ya forman parte de los tuyos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲーム、統計、デイリーがあなたのデータに加わりました。"
           }
         }
       }
@@ -2586,6 +3164,40 @@
         }
       }
     },
+    "Leaderboards": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classifiche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classements"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestenlisten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clasificaciones"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リーダーボード"
+          }
+        }
+      }
+    },
     "Leave a tip": {
       "localizations": {
         "it": {
@@ -2650,6 +3262,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "レベル"
+          }
+        }
+      }
+    },
+    "Level trophies": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trofei dei livelli"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trophées des niveaux"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stufen-Trophäen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trofeos de nivel"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レベルのトロフィー"
           }
         }
       }
@@ -2752,74 +3398,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "固定"
-          }
-        }
-      }
-    },
-    "Lock a number": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blocca un numero"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verrouille un chiffre"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sperre eine Zahl"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bloquea un número"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "数字を固定"
-          }
-        }
-      }
-    },
-    "Logic, not luck": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Logica, non fortuna"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La logique, pas la chance"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Logik statt Glück"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lógica, no suerte"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "運ではなく論理"
           }
         }
       }
@@ -3266,6 +3844,40 @@
         }
       }
     },
+    "New trophy": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovo trofeo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau trophée"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Trophäe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo trofeo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいトロフィー"
+          }
+        }
+      }
+    },
     "Next": {
       "localizations": {
         "it": {
@@ -3330,6 +3942,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "翌月"
+          }
+        }
+      }
+    },
+    "Nine numbers in every row, column and box. Here is how a round works.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nove numeri in ogni riga, colonna e riquadro. Ecco come funziona una partita."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuf chiffres dans chaque ligne, colonne et case. Voici comment se déroule une partie."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neun Zahlen in jeder Zeile, Spalte und jedem Block. So läuft eine Runde ab."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueve números en cada fila, columna y recuadro. Así funciona una partida."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どの行、列、3×3の枠にも1〜9の数字を入れます。ゲームの流れを見てみましょう。"
           }
         }
       }
@@ -3500,6 +4146,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "ここからの論理的な手は見つかりません。メモを埋めると、空のマスに入り得る数字が表示されます。"
+          }
+        }
+      }
+    },
+    "No video right now. Try again in a moment.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun video disponibile ora. Riprova tra poco."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune vidéo pour le moment. Réessaie dans un instant."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerade kein Video verfügbar. Versuch es gleich noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no hay ningún vídeo. Inténtalo de nuevo en un momento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今は動画がありません。少ししてからもう一度お試しください。"
           }
         }
       }
@@ -4048,6 +4728,40 @@
         }
       }
     },
+    "Pencil in candidates for each empty cell.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segna i candidati in ogni cella vuota."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note les candidats dans chaque case vide."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trage Kandidaten in jede leere Zelle ein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anota los candidatos en cada celda vacía."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空いているマスに候補の数字を書き込みます。"
+          }
+        }
+      }
+    },
     "Place %lld": {
       "localizations": {
         "it": {
@@ -4286,6 +5000,40 @@
         }
       }
     },
+    "Playing": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come si gioca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jugar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遊び方"
+          }
+        }
+      }
+    },
     "Points": {
       "localizations": {
         "it": {
@@ -4388,6 +5136,40 @@
         }
       }
     },
+    "Privacy": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシー"
+          }
+        }
+      }
+    },
     "Progress": {
       "localizations": {
         "it": {
@@ -4456,36 +5238,36 @@
         }
       }
     },
-    "Put the numbers 1 to 9 in every row, column and 3×3 box, each one once.": {
+    "Progress imported": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Metti i numeri da 1 a 9 in ogni riga, colonna e riquadro 3×3, ognuno una sola volta."
+            "value": "Progressi importati"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Place les chiffres de 1 à 9 dans chaque ligne, colonne et carré 3×3, chacun une seule fois."
+            "value": "Progression importée"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setze die Zahlen 1 bis 9 in jede Zeile, Spalte und jeden 3×3-Block, jede genau einmal."
+            "value": "Fortschritt importiert"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pon los números del 1 al 9 en cada fila, columna y caja 3×3, cada uno una sola vez."
+            "value": "Progreso importado"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "各行・各列・各3×3ブロックに1〜9の数字を1つずつ入れます。"
+            "value": "進行状況を読み込みました"
           }
         }
       }
@@ -4592,36 +5374,36 @@
         }
       }
     },
-    "Reminder, game, sound and iCloud": {
+    "Reminder, game and sound": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Promemoria, gioco, suoni e iCloud"
+            "value": "Promemoria, gioco e suoni"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rappel, jeu, son et iCloud"
+            "value": "Rappel, jeu et son"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erinnerung, Spiel, Ton und iCloud"
+            "value": "Erinnerung, Spiel und Ton"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recordatorio, juego, sonido e iCloud"
+            "value": "Recordatorio, juego y sonido"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リマインダー・ゲーム・サウンド・iCloud"
+            "value": "リマインダー・ゲーム・サウンド"
           }
         }
       }
@@ -4656,6 +5438,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "もう一度見る"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azzera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurücksetzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リセット"
+          }
+        }
+      }
+    },
+    "Reset all statistics? This can't be undone.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azzerare tutte le statistiche? Non si può annullare."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser toutes les statistiques ? C’est définitif."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Statistiken zurücksetzen? Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Reiniciar todas las estadísticas? No se puede deshacer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての統計をリセットしますか？元に戻せません。"
+          }
+        }
+      }
+    },
+    "Reset statistics": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azzera statistiche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser les statistiques"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistik zurücksetzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar estadísticas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "統計をリセット"
           }
         }
       }
@@ -4796,6 +5680,40 @@
         }
       }
     },
+    "Review or change your consent for ads": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rivedi o modifica il consenso per gli annunci"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoir ou modifier ton consentement pour les annonces"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einwilligung für Werbung ansehen oder ändern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa o cambia tu consentimiento para los anuncios"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告に関する同意を確認・変更"
+          }
+        }
+      }
+    },
     "Row %lld · Column %lld": {
       "localizations": {
         "it": {
@@ -4932,6 +5850,40 @@
         }
       }
     },
+    "Select a cell, then pick a number from the pad. Hold a number to lock it.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleziona una cella, poi scegli un numero dal tastierino. Tieni premuto un numero per bloccarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionne une case, puis choisis un chiffre sur le pavé. Reste appuyé sur un chiffre pour le verrouiller."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle eine Zelle, dann eine Zahl aus dem Block. Halte eine Zahl gedrückt, um sie zu sperren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona una celda y elige un número del teclado. Mantén pulsado un número para bloquearlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マスを選び、パッドから数字を選びます。数字を長押しすると固定できます。"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "it": {
@@ -5064,6 +6016,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "ミスを表示"
+          }
+        }
+      }
+    },
+    "Shows the next step, and the reason for it.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra il passo successivo e il motivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montre l'étape suivante et sa raison."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt den nächsten Schritt und den Grund dafür."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra el siguiente paso y el motivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のステップと、その理由を表示します。"
+          }
+        }
+      }
+    },
+    "Sign in to Game Center in the Settings app": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi a Game Center nell’app Impostazioni"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous à Game Center dans Réglages"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich in den Einstellungen bei Game Center an"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión en Game Center en Ajustes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定アプリでGame Centerにサインイン"
           }
         }
       }
@@ -5544,6 +6564,40 @@
         }
       }
     },
+    "Step back one move at a time.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna indietro di una mossa alla volta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revient en arrière, un coup à la fois."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geht jeweils einen Zug zurück."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve atrás una jugada cada vez."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一手ずつ戻れます。"
+          }
+        }
+      }
+    },
     "Streak": {
       "localizations": {
         "it": {
@@ -5578,6 +6632,40 @@
         }
       }
     },
+    "Stuck?": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti serve aiuto?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqué ?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Festgefahren?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Atascado?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "困ったら"
+          }
+        }
+      }
+    },
     "Sudoku has no ads and no subscriptions, and everything is free. If you enjoy it, a tip helps keep it that way.": {
       "localizations": {
         "it": {
@@ -5608,6 +6696,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sudokuは広告もサブスクリプションもなく、すべて無料です。気に入ったら、チップで応援してください。"
+          }
+        }
+      }
+    },
+    "Sudoku progress": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progressi di Sudoku"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progression Sudoku"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sudoku-Fortschritt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progreso de Sudoku"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sudokuの進行状況"
           }
         }
       }
@@ -5782,70 +6904,70 @@
         }
       }
     },
-    "Tap a cell, then a number. Turn on Notes to jot down the numbers a cell could still take.": {
+    "Tap a cell, **then a number.**": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tocca una cella, poi un numero. Attiva le Note per segnare i numeri che una cella può ancora avere."
+            "value": "Tocca una cella, **poi un numero.**"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touche une case, puis un chiffre. Active les Notes pour noter les chiffres qu’une case peut encore prendre."
+            "value": "Touche une case, **puis un chiffre.**"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe auf ein Feld, dann auf eine Zahl. Mit Notizen notierst du die Zahlen, die ein Feld noch haben kann."
+            "value": "Tippe eine Zelle an, **dann eine Zahl.**"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca una casilla y luego un número. Activa las Notas para apuntar los números que aún puede tener una casilla."
+            "value": "Toca una celda, **luego un número.**"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "マスをタップしてから数字を選びます。メモをオンにすると、そのマスに入り得る数字を書き込めます。"
+            "value": "マスをタップして、**数字を選ぶ**"
           }
         }
       }
     },
-    "Tap, then a number": {
+    "That file isn't a Sudoku save": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tocca, poi un numero"
+            "value": "Questo file non è un salvataggio di Sudoku"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touche, puis un chiffre"
+            "value": "Ce fichier n’est pas une sauvegarde de Sudoku"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippen, dann eine Zahl"
+            "value": "Diese Datei ist kein Sudoku-Spielstand"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca y elige un número"
+            "value": "Ese archivo no es una partida de Sudoku"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "タップして数字を選ぶ"
+            "value": "このファイルはSudokuのセーブデータではありません"
           }
         }
       }
@@ -5884,6 +7006,40 @@
         }
       }
     },
+    "That's all for this game": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per questa partita è tutto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est tout pour cette partie"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das war’s für dieses Spiel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eso es todo en esta partida"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このゲームではここまでです"
+          }
+        }
+      }
+    },
     "That's all three": {
       "localizations": {
         "it": {
@@ -5914,6 +7070,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "3回使い切りました"
+          }
+        }
+      }
+    },
+    "The rule": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La regola"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La règle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Regel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La regla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルール"
+          }
+        }
+      }
+    },
+    "The same file works in the web and Android game.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo stesso file funziona nel gioco web e su Android."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le même fichier marche dans le jeu web et sur Android."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieselbe Datei funktioniert im Webspiel und unter Android."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El mismo archivo sirve en el juego web y en Android."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じファイルはWeb版とAndroid版でも使えます。"
           }
         }
       }
@@ -6428,6 +7652,108 @@
         }
       }
     },
+    "Unlock levels, solve every daily of a month": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sblocca livelli, risolvi tutte le sfide di un mese"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Débloquez des niveaux, résolvez tous les défis d’un mois"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stufen freischalten, alle Tagesrätsel eines Monats lösen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquea niveles, resuelve todos los retos de un mes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レベルを解放、1か月のデイリーをすべてクリア"
+          }
+        }
+      }
+    },
+    "Unlocked %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sbloccato il %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Débloqué le %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigeschaltet am %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueado el %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@に解放"
+          }
+        }
+      }
+    },
+    "Use **hints.**": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa i **suggerimenti.**"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilise les **indices.**"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutze die **Tipps.**"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa las **pistas.**"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**ヒント**を使おう"
+          }
+        }
+      }
+    },
     "Version %@": {
       "localizations": {
         "it": {
@@ -6462,6 +7788,142 @@
         }
       }
     },
+    "Watch a short video for one more hint? (%lld left for this game)": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardi un breve video per avere un altro aiuto? (ne restano %lld per questa partita)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regarder une courte vidéo pour avoir un indice de plus ? (%lld restants pour cette partie)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein kurzes Video ansehen und einen weiteren Tipp bekommen? (noch %lld für dieses Spiel)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Ver un vídeo corto para conseguir otra pista? (quedan %lld en esta partida)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短い動画を見てヒントをもう1つもらいますか？（このゲームではあと%lld回）"
+          }
+        }
+      }
+    },
+    "Watch a video to continue": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda un video per continuare"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regarder une vidéo pour continuer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video ansehen und weiterspielen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver un vídeo para continuar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画を見て続ける"
+          }
+        }
+      }
+    },
+    "Watch video": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda il video"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regarder la vidéo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video ansehen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver vídeo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画を見る"
+          }
+        }
+      }
+    },
+    "Welcome": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benvenuto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bienvenue"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Willkommen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bienvenida"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ようこそ"
+          }
+        }
+      }
+    },
     "When a number goes in": {
       "localizations": {
         "it": {
@@ -6492,6 +7954,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "数字を入れたとき"
+          }
+        }
+      }
+    },
+    "Win %lld %@ games": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinci %1$lld partite a livello %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagnez %1$lld parties en %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewinne %1$lld Spiele auf %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gana %1$lld partidas en %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@で%1$lld勝する"
           }
         }
       }
@@ -6734,6 +8230,40 @@
         }
       }
     },
+    "You unlocked %@. Every level you unlock earns a trophy.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai sbloccato il livello %@. Ogni livello sbloccato vale un trofeo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez débloqué le niveau %@. Chaque niveau débloqué rapporte un trophée."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast die Stufe %@ freigeschaltet. Jede freigeschaltete Stufe bringt eine Trophäe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has desbloqueado el nivel %@. Cada nivel desbloqueado te da un trofeo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@が解放されました。レベルを解放するたびにトロフィーがもらえます。"
+          }
+        }
+      }
+    },
     "You're the best": {
       "localizations": {
         "it": {
@@ -6866,6 +8396,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "進行中のゲームは失われます。"
+          }
+        }
+      }
+    },
+    "Your data": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi dati"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのデータ"
           }
         }
       }
@@ -7410,6 +8974,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "· 未プレイ"
+          }
+        }
+      }
+    },
+    "Pure black": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nero puro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noir pur"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reines Schwarz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Negro puro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピュアブラック"
+          }
+        }
+      }
+    },
+    "Black background in dark mode, for OLED screens": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sfondo nero in modalità scura, per schermi OLED"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fond noir en mode sombre, pour les écrans OLED"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwarzer Hintergrund im dunklen Modus, für OLED-Displays"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fondo negro en modo oscuro, para pantallas OLED"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダークモードで背景を黒に（有機ELディスプレイ向け）"
           }
         }
       }

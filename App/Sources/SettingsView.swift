@@ -1,8 +1,11 @@
 import SwiftUI
 import SudokuGame
+import UniformTypeIdentifiers
 
-/// Settings (mockups ios-7 and ios-14): the daily reminder, the game rules, feel, and iCloud sync.
-/// How to play, the tip jar, rating and the web game moved to the Me list in M4.
+/// Settings (mockups ios-7 and ios-14): the daily reminder, the game rules and feel, the
+/// progress file (Your data) as in the web and Android game, and "Ad privacy choices" where
+/// Google's consent rules ask for it (the privacy policy points to it).
+/// How to play, the tip jar, rating, the web game and the iCloud switch are on the Me list.
 /// Every row has a line icon in an accent square; switches are accent-tinted.
 struct SettingsView: View {
     @Bindable var app: AppModel
@@ -10,17 +13,14 @@ struct SettingsView: View {
     @AppStorage(Reminders.enabledKey) private var reminderOn = false
     @AppStorage(Reminders.minutesKey) private var reminderMinutes = Reminders.defaultMinutes
     @AppStorage("appearance") private var appearance = "system"
+    @AppStorage("pureBlack") private var pureBlack = false
     @State private var notificationsAllowed: Bool?
     @State private var askReminder = false
-    @AppStorage(AppModel.cloudEnabledKey) private var cloudOn = true
+    @State private var importing = false
+    @State private var imported: Bool?
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
 
-    private var cloudNote: LocalizedStringKey {
-        AppModel.cloudAvailable || Launch.isScreenshot
-            ? "Progress and settings on all your devices"
-            : "Sign in to iCloud in the Settings app"
-    }
 
     var body: some View {
         ScrollView {
@@ -93,6 +93,10 @@ struct SettingsView: View {
                             .foregroundStyle(Color.textSecondary)
                         }
                     }
+                    if appearance != "light" {
+                        divider
+                        toggleRow("circle.lefthalf.filled", "Pure black", "Black background in dark mode, for OLED screens", isOn: $pureBlack)
+                    }
                     divider
                     Button { openSettings() } label: {
                         rowContent("globe", "Language", "Opens Sudoku in the Settings app") {
@@ -106,19 +110,44 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                 }
 
-                section("iCloud") {
-                    toggleRow("icloud", "Sync with iCloud", cloudNote, isOn: Binding(
-                        get: { cloudOn },
-                        set: { on in
-                            cloudOn = on
-                            app.setCloud(enabled: on)
-                        }))
+                section("Your data") {
+                    ShareLink(item: ProgressFile(data: app.progressFile()),
+                              preview: SharePreview("Sudoku progress")) {
+                        rowContent("square.and.arrow.up", "Export progress", "A file to keep or open on another device") {
+                            chevron
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    divider
+                    Button { importing = true } label: {
+                        rowContent("square.and.arrow.down", "Import progress", "Adds a file's games to the ones here") {
+                            chevron
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+                Text("The same file works in the web and Android game.")
+                    .font(.footnote)
+                    .foregroundStyle(Color.textSecondary)
+                    .padding(.horizontal, 6)
+
+                if AdsManager.shared.privacyOptionsRequired {
+                    section("Privacy") {
+                        Button {
+                            Task { await AdsManager.shared.presentPrivacyOptions() }
+                        } label: {
+                            rowContent("hand.raised", "Ad privacy choices", "Review or change your consent for ads") {
+                                chevron
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .navigationBarTitleDisplayMode(.inline)
         .tint(.accentColor)
         .sheet(isPresented: $askReminder) {
@@ -136,6 +165,18 @@ struct SettingsView: View {
             .presentationDetents([.height(360)])
             .presentationCornerRadius(32)
         }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+            guard case .success(let url) = result else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            if let data = try? Data(contentsOf: url) { imported = app.importProgress(data) } else { imported = false }
+        }
+        .alert(imported == true ? Text("Progress imported") : Text("That file isn't a Sudoku save"),
+               isPresented: Binding(get: { imported != nil }, set: { if !$0 { imported = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            if imported == true { Text("Its games, stats and daily puzzles are now part of yours.") }
+        }
         .onChange(of: appearance) { app.appearanceChanged() }
         .task(id: scenePhase) { notificationsAllowed = await Reminders.authorization() }
     }
@@ -143,6 +184,12 @@ struct SettingsView: View {
     // MARK: Rows
 
     private var divider: some View { Divider().overlay(Color.line).padding(.leading, 66) }
+
+    private var chevron: some View {
+        Image(systemName: "chevron.right")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Color.textSecondary)
+    }
 
     private func section(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -240,5 +287,19 @@ private struct ReminderAsk: View {
             }
         }
         .padding(24)
+    }
+}
+
+/// The progress file to share, named like the web game's ("sudoku-progress-<day>.json").
+private struct ProgressFile: Transferable {
+    var data: Data
+    var name = "sudoku-progress-\(DateKey.today).json"
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .json) { file in
+            let url = URL.temporaryDirectory.appending(path: file.name)
+            try file.data.write(to: url, options: .atomic)
+            return SentTransferredFile(url)
+        }
     }
 }

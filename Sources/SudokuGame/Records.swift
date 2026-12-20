@@ -21,6 +21,18 @@ public struct LevelStats: Codable, Equatable, Sendable {
     /// When this level's stats last changed (seconds since 1970), for iCloud sync. Not in 1.x data.
     public var m: Double?
 
+    // Ranked: the same, counting only games that weren't relaxed (Game.relaxed), for the Game
+    // Center leaderboards and skill achievements. They start at 0 in data from before they existed.
+
+    /// Best time of a game that wasn't relaxed, in seconds, 0 = none yet.
+    public var rankedBestTime = 0
+    /// Wins with no mistakes in games that weren't relaxed.
+    public var rankedPerfect = 0
+    /// Wins in a row counting only games that weren't relaxed. A relaxed win leaves it as it is;
+    /// a loss or a game given up ends it, like `streak`.
+    public var rankedStreak = 0
+    public var rankedBestStreak = 0
+
     public init() {}
 
     public init(from decoder: Decoder) throws {
@@ -35,6 +47,10 @@ public struct LevelStats: Codable, Equatable, Sendable {
         bestStreak = try c.decodeIfPresent(Int.self, forKey: .bestStreak) ?? 0
         bestScore = try c.decodeIfPresent(Int.self, forKey: .bestScore) ?? 0
         m = try c.decodeIfPresent(Double.self, forKey: .m)
+        rankedBestTime = try c.decodeIfPresent(Int.self, forKey: .rankedBestTime) ?? 0
+        rankedPerfect = try c.decodeIfPresent(Int.self, forKey: .rankedPerfect) ?? 0
+        rankedStreak = try c.decodeIfPresent(Int.self, forKey: .rankedStreak) ?? 0
+        rankedBestStreak = try c.decodeIfPresent(Int.self, forKey: .rankedBestStreak) ?? 0
     }
 }
 
@@ -89,13 +105,29 @@ public struct Records: Equatable, Sendable {
     public var stats: [Level: LevelStats]
     public var history: [HistoryEntry]
     public var daily: [String: DailyResult]
+    /// When the stats were last reset (seconds since 1970, 0 never), so a reset on one device
+    /// also clears the stats iCloud brings from the others (see `merged(with:)`).
+    public var resetAt: Double
+    /// Unlocked levels and the day each opened, plus Android's "month:YYYY-MM" notes ("sudoku:trophies", Unlocks.swift).
+    public var trophies: [String: String]
 
-    public init(stats: [String: LevelStats] = [:], history: [HistoryEntry] = [], daily: [String: DailyResult] = [:]) {
+    public init(stats: [String: LevelStats] = [:], history: [HistoryEntry] = [], daily: [String: DailyResult] = [:],
+                resetAt: Double = 0, trophies: [String: String] = [:]) {
         var s: [Level: LevelStats] = [:]
         for lv in Level.allCases { s[lv] = stats[lv.rawValue] ?? LevelStats() }
         self.stats = s
         self.history = history
         self.daily = daily
+        self.resetAt = resetAt
+        self.trophies = trophies
+    }
+
+    /// Reset statistics, as in the web game: every level's stats and the history go; the daily
+    /// calendar, the trophies and the unlocked levels stay.
+    public mutating func resetStats() {
+        for lv in Level.allCases { self[lv] = LevelStats() }
+        history = []
+        resetAt = Self.now()
     }
 
     /// Stats keyed by level name, for saving.
@@ -122,6 +154,7 @@ public struct Records: Equatable, Sendable {
     /// A game ended unfinished (lost, or given up for another one): the level's streak ends.
     public mutating func ended(_ g: Game, _ result: GameResult, today: String) {
         self[g.level].streak = 0
+        self[g.level].rankedStreak = 0
         self[g.level].m = Self.now()
         record(g, result, today: today)
     }
@@ -141,6 +174,12 @@ public struct Records: Equatable, Sendable {
         s.streak += 1
         s.bestStreak = max(s.bestStreak, s.streak)
         s.bestScore = max(s.bestScore, g.score)
+        if !g.relaxed {
+            if s.rankedBestTime == 0 || g.time < s.rankedBestTime { s.rankedBestTime = g.time }
+            if g.mistakes == 0 { s.rankedPerfect += 1 }
+            s.rankedStreak += 1
+            s.rankedBestStreak = max(s.rankedBestStreak, s.rankedStreak)
+        }
         s.m = Self.now()
         self[g.level] = s
         record(g, .won, today: today)

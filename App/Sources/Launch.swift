@@ -4,7 +4,8 @@ import SudokuGame
 
 /// Launch arguments used by CI to open the app on a given screen for screenshots
 /// (scripts/screenshots.sh). With any of them, the app uses a throwaway store.
-///   -screen home|play|hint|win|over|daily|me|stats|trophies|settings|tips|onboarding   -level easy…extreme   -seed 42   -demoMoves 12
+///   -screen home|play|hint|win|over|daily|me|stats|trophies|settings|tips|onboarding|unlock   -level easy…extreme   -seed 42   -demoMoves 12
+///   -obPage 0…3 (with -screen onboarding), -obWalk 1 to get there from page 1 with Next, as a person would
 enum Launch {
     static let arguments = ProcessInfo.processInfo.arguments
 
@@ -18,6 +19,10 @@ enum Launch {
     static var level: Level { value("level").flatMap(Level.init(rawValue:)) ?? .medium }
     static var seed: UInt32 { value("seed").flatMap { UInt32($0) } ?? 7 }
     static var demoMoves: Int { value("demoMoves").flatMap { Int($0) } ?? 0 }
+    /// How to play opens on this page (0-3) with -screen onboarding.
+    static var onboardingPage: Int { value("obPage").flatMap { Int($0) }.map { min(max($0, 0), 3) } ?? 0 }
+    /// How to play opens on the first page and steps to -obPage, to check the motion between pages.
+    static var onboardingWalk: Bool { value("obWalk") == "1" }
 
     /// A fresh store for each screenshot run.
     static var screenshotDefaults: UserDefaults {
@@ -51,10 +56,13 @@ enum Launch {
             router.tab = .daily
         case "me", "stats", "trophies":
             router.app.demoRecords(level: level)
+            router.app.records.trophies["hard"] = "2026-12-02"
             UserDefaults.standard.set(level.rawValue, forKey: "me.level")
             router.tab = .me
             if screen == "stats" { router.mePath = [.stats] }
             if screen == "trophies" { router.mePath = [.trophies] }
+        case "unlock":
+            router.app.unlocked = [.expert]
         case "tips":
             router.tab = .me
         case "settings":

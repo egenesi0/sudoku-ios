@@ -6,6 +6,7 @@ import SudokuGame
 /// ticked, and the chosen day's card with its level, how it went and Play / Continue / Play again.
 /// Same rules as the web game's renderDaily: days from 2025-01-01 up to today can be played.
 struct DailyView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var app: AppModel
     var router: Router
     @State private var month = DailyMonth(containing: .now)
@@ -27,7 +28,7 @@ struct DailyView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .toolbar(.hidden, for: .navigationBar)
         .confirmationDialog("Play this daily?", isPresented: $confirm, titleVisibility: .visible) {
             Button("Play daily", role: .destructive) { router.playDaily(selected) }
@@ -80,7 +81,7 @@ struct DailyView: View {
                 }
             }
             .id(month.first)
-            .transition(.asymmetric(insertion: .move(edge: direction).combined(with: .opacity), removal: .opacity))
+            .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: direction).combined(with: .opacity), removal: .opacity))
 
             HStack(spacing: 6) {
                 Image(systemName: "checkmark")
@@ -217,7 +218,7 @@ struct DailyMonth: Equatable {
     /// The first day of the month.
     let first: Date
     private static var calendar: Calendar {
-        var c = Calendar.current
+        var c = Calendar.gregorian
         c.firstWeekday = 2 // Monday first, as the web game
         return c
     }
@@ -232,7 +233,7 @@ struct DailyMonth: Equatable {
         DailyMonth(containing: Self.calendar.date(byAdding: .month, value: months, to: first) ?? first)
     }
 
-    var title: String { first.formatted(.dateTime.month(.wide).year()) }
+    var title: String { first.formatted(.gregorian.month(.wide).year()) }
 
     /// Empty cells before the 1st (Monday first).
     var offset: Int { (Self.calendar.component(.weekday, from: first) + 5) % 7 }
@@ -263,8 +264,7 @@ struct DailyMonth: Equatable {
     }
 
     static func longDate(_ key: String) -> String {
-        let parts = key.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3, let date = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return key }
-        return date.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        guard let date = DateKey.date(key) else { return key }
+        return date.formatted(.gregorian.weekday(.wide).day().month(.wide))
     }
 }

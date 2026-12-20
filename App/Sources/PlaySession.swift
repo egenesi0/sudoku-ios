@@ -23,6 +23,10 @@ final class PlaySession {
     /// The streak before a loss, for the game over screen.
     private(set) var lostStreak = 0
     var showOver = false
+    /// A rewarded video is on screen (for a hint or to continue).
+    private(set) var watching = false
+    /// The last video couldn't be shown, so the screen can say so.
+    private(set) var videoFailed = false
     /// Cells that just changed, for a short animation: (cell, kind, id).
     private(set) var pulse: (cells: [Int], kind: PulseKind, id: Int) = ([], .place, 0)
     /// The last points won, shown floating over the cell.
@@ -52,6 +56,8 @@ final class PlaySession {
     init(app: AppModel, game: Game) {
         self.app = app
         self.game = game
+        app.playing = self
+        prepareVideo()
     }
 
     var settings: GameSettings { app.settings }
@@ -61,7 +67,8 @@ final class PlaySession {
     /// The play screen is on screen and the app is active.
     func setVisible(_ v: Bool) {
         visible = v
-        if v { startClock() } else { stopClock(); save() }
+        // a finished game was saved when it ended (and a lost one may be booked and gone by now)
+        if v { startClock() } else { stopClock(); if !game.isOver { save() } }
     }
 
     private func startClock() {
@@ -89,7 +96,24 @@ final class PlaySession {
         p ? stopClock() : startClock()
     }
 
-    private func save() { app.update(game) }
+    private func save() {
+        game.note(settings)
+        app.update(game)
+        prepareVideo()
+    }
+
+    /// This session plays the game the app has saved (and not one replaced by iCloud or a new game).
+    func owns(_ saved: Game?) -> Bool {
+        guard let saved else { return false }
+        return saved.seed == game.seed && saved.level == game.level && saved.mode == game.mode && saved.date == game.date
+    }
+
+    /// The settings changed while this game is open: Show mistakes or Mistake limit off makes it
+    /// relaxed.
+    func noteSettings() {
+        guard !game.isOver, game.note(settings) else { return }
+        save()
+    }
 
     // MARK: Input
 
@@ -215,6 +239,7 @@ final class PlaySession {
     /// The hint button. A hint still on screen is shown again instead of spending another.
     func askHint() {
         guard game.isActive else { return }
+        videoFailed = false
         if let h = hint, h.kind != .wrong, h.cell >= 0 || h.fill {
             showHintSheet = true
             replayHint(after: 0.35)
@@ -222,7 +247,8 @@ final class PlaySession {
         }
         guard game.hints > 0 else {
             hint = nil
-            showHintSheet = true // the sheet says no hints are left
+            showHintSheet = true // the sheet says no hints are left, or offers a video for one more
+            if game.canEarnAdHint { AdsManager.shared.prepare() }
             return
         }
         let h = game.findHint(selected: selected ?? -1)
@@ -305,6 +331,72 @@ final class PlaySession {
         handle(outcome, at: h.cell, fromHint: true)
     }
 
+    // MARK: Rewarded videos
+
+    /// The hint sheet can offer a video for one more hint: the free hints are used up, the game
+    /// hasn't had its three extra ones, and a video is loaded.
+    var canOfferVideoHint: Bool { game.isActive && game.canEarnAdHint && AdsManager.shared.isReady }
+
+    /// The game over screen can offer a video to carry on: the game hasn't had its one way back,
+    /// and a video is loaded. With no video there's no button (no free continue).
+    var canOfferVideoContinue: Bool { game.lost && game.canTakeSecondChance && AdsManager.shared.isReady }
+
+    /// Loads a video once the game gets near needing one: the free hints are used up, or one more
+    /// mistake would end it.
+    private func prepareVideo() {
+        let nearLoss = settings.autoCheck && settings.mistakeLimit && !game.second
+            && game.mistakes >= GameRules.maxMistakes - 1
+        if game.canEarnAdHint || (!game.won && nearLoss) { AdsManager.shared.prepare() }
+    }
+
+    /// "Watch video" in the hint sheet: on the reward, one more hint, shown as any other.
+    func watchVideoForHint() {
+        guard canOfferVideoHint, !watching else { return }
+        watching = true
+        videoFailed = false
+        stopClock()
+        Task {
+            let watched = await AdsManager.shared.show(.hint)
+            watching = false
+            if watched && game.canEarnAdHint {
+                game.earnAdHint()
+                save()
+            } else {
+                videoFailed = !watched
+            }
+            resumeAfterVideo()
+            if watched { askHint() }
+        }
+    }
+
+    /// "Watch a video to continue" on the game over screen: on the reward, the second chance.
+    func watchVideoToContinue() {
+        guard canOfferVideoContinue, !watching else { return }
+        watching = true
+        videoFailed = false
+        Task {
+            let watched = await AdsManager.shared.show(.continue)
+            watching = false
+            guard watched, game.canTakeSecondChance else {
+                videoFailed = !watched
+                return
+            }
+            game.continueAfterAd()
+            showOver = false
+            save()
+            resumeAfterVideo()
+        }
+    }
+
+    /// Play carries on where it was after a video (going to the background meanwhile paused it).
+    private func resumeAfterVideo() {
+        if game.paused && !game.isOver {
+            setPaused(false)
+        } else {
+            startClock()
+        }
+    }
+
     // MARK: End
 
     private func finishWin(last: Int) {
@@ -321,8 +413,10 @@ final class PlaySession {
         stopClock()
         lostStreak = app.records[game.level].streak
         lockedDigit = 0
+        videoFailed = false
         Feedback.shared.play(.lose)
         save()
+        if game.canTakeSecondChance { AdsManager.shared.prepare() }
         Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(700))
             self?.showOver = true
@@ -332,7 +426,7 @@ final class PlaySession {
     /// "Try again": the same puzzle from the start. The loss is booked first.
     func tryAgain() {
         app.bookLoss()
-        game.restart()
+        game.restart(relaxed: settings.isRelaxed)
         app.noteStarted(game.level)
         resetUI()
         save()
@@ -340,7 +434,7 @@ final class PlaySession {
     }
 
     func restart() {
-        game.restart()
+        game.restart(relaxed: settings.isRelaxed)
         resetUI()
         save()
         startClock()
@@ -353,6 +447,7 @@ final class PlaySession {
         hint = nil
         win = nil
         showOver = false
+        videoFailed = false
     }
 
     /// The game screen is left after a loss (Home or New game).

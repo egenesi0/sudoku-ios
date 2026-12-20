@@ -21,6 +21,9 @@ public struct GameSettings: Codable, Equatable, Sendable {
 
     public init() {}
 
+    /// Show mistakes or Mistake limit is off: a game played like this is relaxed (Game.relaxed).
+    public var isRelaxed: Bool { !autoCheck || !mistakeLimit }
+
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = GameSettings()

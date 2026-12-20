@@ -12,10 +12,20 @@ import SudokuGame
 final class AppModel {
     let defaults: UserDefaults
 
-    var settings: GameSettings { didSet { save("settings", settings); applyFeedback() } }
+    var settings: GameSettings {
+        didSet {
+            save("settings", settings)
+            applyFeedback()
+            noteSettingsInGame()
+        }
+    }
     var records: Records
     /// The game in progress (classic or daily), as in the web game's single `sudoku:game` slot.
     private(set) var game: Game?
+    /// Levels unlocked by the last win, still to be announced (RootView shows them one by one).
+    var unlocked: [Level] = []
+    /// The play screen's session, which keeps its own copy of the game while it's open.
+    @ObservationIgnored weak var playing: PlaySession?
 
     /// iCloud key-value store while sync is on (CloudSync.swift).
     @ObservationIgnored var cloud: NSUbiquitousKeyValueStore?
@@ -30,8 +40,15 @@ final class AppModel {
         let stats: [String: LevelStats] = Self.load(defaults, "stats") ?? [:]
         let history: [HistoryEntry] = Self.load(defaults, "history") ?? []
         let daily: [String: DailyResult] = Self.load(defaults, "daily") ?? [:]
-        records = Records(stats: stats, history: history, daily: daily)
+        records = Records(stats: stats, history: history, daily: daily,
+                          resetAt: defaults.double(forKey: Self.resetKey),
+                          trophies: Self.load(defaults, "trophies") ?? [:])
         game = Self.load(defaults, "game")
+        // a game saved while Show mistakes or Mistake limit was off is relaxed (game.js does the
+        // same); it's saved with the next move, so its iCloud stamp stays as it was
+        if var g = game, g.note(settings) { game = g }
+        // levels earned before this version (or on Android, through a progress file) open quietly
+        if !Unlocks.grant(&records, today: DateKey.today).isEmpty { save("trophies", records.trophies) }
         stampExisting()
         applyFeedback()
     }
@@ -64,7 +81,8 @@ final class AppModel {
     /// Starts a classic game. A game in progress counts as quit (its streak ends).
     func startClassic(_ level: Level, seed: UInt32? = nil) {
         finishCurrent()
-        let g = seed.map { Game.new(level, seed: $0) } ?? Game.new(level)
+        let relaxed = settings.isRelaxed
+        let g = seed.map { Game.new(level, seed: $0, relaxed: relaxed) } ?? Game.new(level, relaxed: relaxed)
         records.started(level)
         saveRecords()
         update(g)
@@ -74,7 +92,7 @@ final class AppModel {
     func startDaily(_ date: String? = nil) {
         let key = date ?? today
         if let g = game, g.mode == .daily, g.date == key, !g.isOver { return }
-        guard let g = Game.daily(key) else { return }
+        guard let g = Game.daily(key, relaxed: settings.isRelaxed) else { return }
         finishCurrent()
         records.started(g.level)
         saveRecords()
@@ -95,6 +113,15 @@ final class AppModel {
         saveRecords()
     }
 
+    /// Show mistakes or Mistake limit was just turned off: the game in progress becomes relaxed.
+    private func noteSettingsInGame() {
+        if let session = playing, session.owns(game) {
+            session.noteSettings()
+        } else if var g = game, !g.isOver, g.note(settings) {
+            update(g)
+        }
+    }
+
     func update(_ g: Game?) {
         game = g
         save("game", g)
@@ -103,7 +130,9 @@ final class AppModel {
     /// The game was won: book it and clear the slot.
     func booked(win g: Game, bonus: WinBonus) -> WinSummary {
         let summary = records.won(g, bonus: bonus, today: today)
+        unlocked += Unlocks.grant(&records, today: today)
         saveRecords()
+        GameCenter.shared.report(win: g, records: records)
         if g.mode == .daily { rescheduleReminders() }
         update(nil)
         return summary
@@ -135,7 +164,7 @@ final class AppModel {
             HistoryEntry(d: DateKey.string(for: Calendar.current.date(byAdding: .day, value: k - 10, to: .now)!),
                          lv: level, t: t == 0 ? 400 : t, s: 1200, m: t == 0 ? 3 : 0, r: t == 0 ? .lost : .won, daily: nil)
         }
-        let cal = Calendar.current
+        let cal = Calendar.gregorian
         let day = cal.component(.day, from: .now)
         for k in 1..<day where k % 4 != 0 {
             let d = cal.date(byAdding: .day, value: -k, to: .now)!
@@ -159,7 +188,58 @@ final class AppModel {
         save("stats", records.statsByName)
         save("history", records.history)
         save("daily", records.daily)
+        save("trophies", records.trophies)
+        defaults.set(records.resetAt, forKey: Self.resetKey)
         if !applyingCloud { pushRecords() }
+    }
+
+    /// When the stats were last reset (Records.resetAt). Not a sudoku:* key: the web game has no reset time.
+    static let resetKey = "stats.reset"
+
+    // MARK: Locked levels
+
+    /// The level can be started (screenshots open them all).
+    func isOpen(_ level: Level) -> Bool {
+        Launch.isScreenshot || Unlocks.isOpen(level, records.trophies)
+    }
+
+    // MARK: Your data
+
+    /// Reset statistics (Statistics page): stats and history go, here and on the other devices.
+    func resetStats() {
+        records.resetStats()
+        saveRecords()
+    }
+
+    /// The progress file of Settings > Your data, the same as the web and Android game's Export.
+    func progressFile() -> Data {
+        var values: [String: String] = [:]
+        for name in ["settings", "stats", "history", "daily", "trophies", "game"] {
+            if let s = defaults.string(forKey: "sudoku:" + name) { values["sudoku:" + name] = s }
+        }
+        return Backup.file(values)
+    }
+
+    /// Brings in a progress file (from here, the web or Android). Unlike the web game's Import it
+    /// adds to what is here instead of replacing it: the file's games, stats and dailies are merged
+    /// in with the iCloud rules, its settings are taken, and its unfinished game only if none is
+    /// in progress here. False if the file isn't a progress file.
+    func importProgress(_ file: Data) -> Bool {
+        guard let values = Backup.values(in: file) else { return false }
+        func value<T: Decodable>(_ name: String) -> T? { values["sudoku:" + name].flatMap(Self.decode) }
+        if let s: GameSettings = value("settings") { settings = s }
+        if var g: Game = value("game"), !g.isOver, resumable == nil {
+            g.note(settings)
+            update(g)
+        }
+        // the file counts as played after any reset here, so its games aren't dropped
+        let theirs = Records(stats: value("stats") ?? [:], history: value("history") ?? [],
+                             daily: value("daily") ?? [:], resetAt: records.resetAt, trophies: value("trophies") ?? [:])
+        records = records.merged(with: theirs)
+        Unlocks.grant(&records, today: today)
+        saveRecords()
+        rescheduleReminders()
+        return true
     }
 
     static func load<T: Decodable>(_ d: UserDefaults, _ name: String) -> T? {
