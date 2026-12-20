@@ -2960,36 +2960,36 @@
         }
       }
     },
-    "I solved a %@ Sudoku in %@ with %lld mistakes: %@ points.": {
+    "I solved a %@ Sudoku in %@": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ho risolto un Sudoku %1$@ in %2$@ con %3$lld errori: %4$@ punti."
+            "value": "Ho risolto un Sudoku %1$@ in %2$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "J’ai résolu un Sudoku %1$@ en %2$@ avec %3$lld erreurs : %4$@ points."
+            "value": "J’ai résolu un Sudoku %1$@ en %2$@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ich habe ein Sudoku (%1$@) in %2$@ mit %3$lld Fehlern gelöst: %4$@ Punkte."
+            "value": "Ich habe ein Sudoku (%1$@) in %2$@ gelöst"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "He resuelto un Sudoku %1$@ en %2$@ con %3$lld errores: %4$@ puntos."
+            "value": "He resuelto un Sudoku %1$@ en %2$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "数独（%1$@）を%2$@、ミス%3$lld回でクリアしました：%4$@ポイント。"
+            "value": "数独（%1$@）を%2$@でクリアしました"
           }
         }
       }

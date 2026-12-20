@@ -67,18 +67,65 @@ struct WinScreen: View {
     var onHome: () -> Void
     var onNewGame: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var shareImage: Image?
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Button("Close", systemImage: "xmark", action: onHome)
                     .labelStyle(.iconOnly)
                 Spacer()
-                ShareLink(item: shareText) { Label("Share", systemImage: "square.and.arrow.up").labelStyle(.iconOnly) }
+                if let shareImage {
+                    ShareLink(item: shareImage, preview: SharePreview(Text(shareTitle), image: shareImage)) {
+                        Label("Share", systemImage: "square.and.arrow.up").labelStyle(.iconOnly)
+                    }
+                }
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
             .controlSize(.large)
+            .frame(minHeight: 44)
 
+            WinSummaryContent(game: game, summary: summary)
+
+            Spacer()
+            HStack(spacing: 10) {
+                BigButton(title: "Home", action: onHome).frame(width: 118)
+                BigButton(title: game.mode == .daily ? "Done" : "New game", prominent: true, action: onNewGame)
+            }
+        }
+        .padding(20)
+        .background(Color.appBackground.ignoresSafeArea())
+        .task(id: colorScheme) { renderShareImage() }
+    }
+
+    private var shareTitle: String {
+        String(localized: "I solved a \(game.level.title) Sudoku in \(formatTime(game.time))")
+    }
+
+    /// The win page as a picture for the share sheet: the same summary on the app's
+    /// background, with the app's name and address underneath, in the current appearance.
+    private func renderShareImage() {
+        let card = WinShareCard(game: game, summary: summary)
+            .environment(\.colorScheme, colorScheme)
+            .environment(\.dynamicTypeSize, min(dynamicTypeSize, .xxLarge))
+        let renderer = ImageRenderer(content: card)
+        renderer.scale = 3
+        renderer.isOpaque = true
+        guard let image = renderer.uiImage else { return }
+        shareImage = Image(uiImage: image)
+    }
+}
+
+/// What the win page says: the level, the time and the results.
+private struct WinSummaryContent: View {
+    var game: Game
+    var summary: WinSummary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
             Group {
                 if game.mode == .daily { Eyebrow("Solved · Daily · \(game.level.title)") } else { Eyebrow("Solved · \(game.level.title)") }
             }
@@ -115,19 +162,35 @@ struct WinScreen: View {
                     Text("\(summary.streak)")
                 }
             }
-
-            Spacer()
-            HStack(spacing: 10) {
-                BigButton(title: "Home", action: onHome).frame(width: 118)
-                BigButton(title: game.mode == .daily ? "Done" : "New game", prominent: true, action: onNewGame)
-            }
         }
-        .padding(20)
-        .background(Color.appBackground.ignoresSafeArea())
     }
+}
 
-    private var shareText: String {
-        String(localized: "I solved a \(game.level.title) Sudoku in \(formatTime(game.time)) with \(game.mistakes) mistakes: \(formatNumber(game.score)) points.") + " https://sudoku.egenesio.com"
+/// The picture shared from the win page.
+private struct WinShareCard: View {
+    var game: Game
+    var summary: WinSummary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            WinSummaryContent(game: game, summary: summary)
+            HStack(spacing: 8) {
+                Image(systemName: "square.grid.3x3.fill")
+                    .foregroundStyle(Color.accentColor)
+                Text(verbatim: "Sudoku")
+                    .font(.syne(.bold, size: 17, relativeTo: .body))
+                Spacer()
+                Text(verbatim: "sudoku.egenesio.com")
+                    .font(.footnote)
+                    .foregroundStyle(Color.textSecondary)
+            }
+            .padding(.top, 22)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 8)
+        .padding(.bottom, 24)
+        .frame(width: 390)
+        .background(Color.appBackground)
     }
 }
 
