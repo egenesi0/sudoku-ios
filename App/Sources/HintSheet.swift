@@ -4,6 +4,7 @@ import SudokuGame
 
 /// The hint sheet (mockup ios-3-hint): which hint of three, the technique, the cell, the
 /// explanation, and Show cell / Place n. The board keeps the gold explanation behind it.
+/// With the free hints used up it offers a short video for one more, when one is loaded.
 struct HintSheet: View {
     var session: PlaySession
     @Environment(\.dismiss) private var dismiss
@@ -61,6 +62,19 @@ struct HintSheet: View {
                 }
             }
             .controlSize(.large)
+        } else if offersVideo {
+            HStack(spacing: 10) {
+                Button { dismiss() } label: {
+                    Text("Not now").frame(maxWidth: .infinity, minHeight: 34)
+                }
+                .buttonStyle(.glass)
+                Button { session.watchVideoForHint() } label: {
+                    Label("Watch video", systemImage: "play.rectangle").frame(maxWidth: .infinity, minHeight: 34)
+                }
+                .buttonStyle(.glassProminent)
+                .disabled(session.watching)
+            }
+            .controlSize(.large)
         } else {
             Button { dismiss() } label: { Text("OK").frame(maxWidth: .infinity, minHeight: 34) }
                 .buttonStyle(.glassProminent)
@@ -68,14 +82,23 @@ struct HintSheet: View {
         }
     }
 
+    private var offersVideo: Bool { session.canOfferVideoHint || session.watching }
+
     private var eyebrow: String {
         guard session.hint != nil else { return String(localized: "No hints left") }
+        if session.game.adHints > 0 {
+            return String(localized: "Extra hint \(session.game.adHints) of \(GameRules.adHintsPerGame)")
+        }
         let used = GameRules.hintsPerGame - session.hintsLeft
         return String(localized: "Hint \(max(used, 1)) of \(GameRules.hintsPerGame)")
     }
 
     private var title: String {
-        guard let h = session.hint else { return String(localized: "That's all three") }
+        guard let h = session.hint else {
+            // the free three are gone; once the videos' three are too, that's all
+            return session.game.adHints > 0 && !session.game.canEarnAdHint
+                ? String(localized: "That's all for this game") : String(localized: "That's all three")
+        }
         switch h.kind {
         case .wrong: return String(localized: "Wrong number")
         case .naked: return String(localized: "Naked single")
@@ -87,7 +110,11 @@ struct HintSheet: View {
 
     /// The web game's hint texts (lang/en.json hint-*).
     private var text: String {
-        guard let h = session.hint else { return String(localized: "No hints left for this game.") }
+        guard let h = session.hint else {
+            if session.videoFailed { return String(localized: "No video right now. Try again in a moment.") }
+            if offersVideo { return String(localized: "Watch a short video for one more hint? (\(session.game.adHintsLeft) left for this game)") }
+            return String(localized: "No hints left for this game.")
+        }
         let n = h.digit
         let legend = " " + String(localized: "Gold numbers are the reason. Struck-through notes are ruled out.")
         switch h.kind {

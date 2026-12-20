@@ -97,7 +97,10 @@ struct PlayScreen: View {
             GameOverScreen(game: game, streak: session.lostStreak, best: session.app.records[game.level].bestStreak,
                            onTryAgain: { session.tryAgain() },
                            onHome: { session.leaveLost(); onExit() },
-                           onNewGame: { session.leaveLost(); game.mode == .daily ? onExit() : onNewGame(game.level) })
+                           onNewGame: { session.leaveLost(); game.mode == .daily ? onExit() : onNewGame(game.level) },
+                           onWatchVideo: session.canOfferVideoContinue || session.watching ? { session.watchVideoToContinue() } : nil,
+                           watching: session.watching,
+                           videoFailed: session.videoFailed)
         }
         .onAppear { session.setVisible(scenePhase == .active) }
         .onDisappear { session.setVisible(false) }

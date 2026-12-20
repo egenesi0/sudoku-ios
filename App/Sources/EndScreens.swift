@@ -131,7 +131,8 @@ struct WinScreen: View {
     }
 }
 
-/// Mockup ios-10-game-over.
+/// Mockup ios-10-game-over. With a rewarded video loaded and the game's one way back unused, it
+/// also offers to watch a video and carry on (`onWatchVideo`, nil hides it).
 struct GameOverScreen: View {
     var game: Game
     /// The streak that this loss ends.
@@ -140,6 +141,11 @@ struct GameOverScreen: View {
     var onTryAgain: () -> Void
     var onHome: () -> Void
     var onNewGame: () -> Void
+    var onWatchVideo: (() -> Void)? = nil
+    /// The video is on screen.
+    var watching = false
+    /// The last video couldn't be shown.
+    var videoFailed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -180,16 +186,26 @@ struct GameOverScreen: View {
                 }
             }
 
-            Text("Try again restarts this puzzle with no mistakes. It counts as a loss in your stats either way.")
-                .font(.footnote)
-                .foregroundStyle(Color.textSecondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 14)
+            VStack(spacing: 6) {
+                Text("Try again restarts this puzzle with no mistakes. It counts as a loss in your stats either way.")
+                if videoFailed {
+                    Text("No video right now. Try again in a moment.")
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(Color.textSecondary)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 14)
 
             Spacer()
             VStack(spacing: 10) {
                 BigButton(title: "Try again", prominent: true, action: onTryAgain)
+                if let onWatchVideo {
+                    BigButton(title: "Watch a video to continue", action: onWatchVideo)
+                        .disabled(watching)
+                        .opacity(watching ? 0.5 : 1)
+                }
                 HStack(spacing: 10) {
                     BigButton(title: "Home", action: onHome)
                     BigButton(title: game.mode == .daily ? "Back to Daily" : "New \(game.level.title) game", action: onNewGame)
