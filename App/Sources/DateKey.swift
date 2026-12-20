@@ -12,7 +12,7 @@ extension Calendar {
     }
 }
 
-extension Date.FormatStyle {
+extension FormatStyle where Self == Date.FormatStyle {
     /// Formats dates in the Gregorian calendar, so days and months match the daily calendar.
     static var gregorian: Date.FormatStyle { Date.FormatStyle(calendar: .gregorian) }
 }
