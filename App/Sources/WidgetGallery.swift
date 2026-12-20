@@ -50,7 +50,6 @@ struct WidgetGallery: View {
         DailyLockView(entry: DailyLockEntry(date: .now, base: daily(state), shows: shows))
             .foregroundStyle(.white)
             .frame(width: 72, height: 72)
-            .background(.white.opacity(0.18), in: .circle)
     }
 
     private enum DayState { case fresh, playing, solved }

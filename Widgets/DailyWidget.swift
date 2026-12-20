@@ -196,7 +196,7 @@ struct DailyLockWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "dailyLock", intent: DailyLockIntent.self, provider: DailyLockProvider()) { entry in
             DailyLockView(entry: entry)
-                .containerBackground(for: .widget) { AccessoryWidgetBackground() }
+                .containerBackground(for: .widget) { Color.clear }
                 .widgetURL(Links.daily)
         }
         .configurationDisplayName("Daily challenge")
@@ -212,8 +212,8 @@ struct DailyLockView: View {
         switch entry.shows {
         case .streak:
             VStack(spacing: 0) {
-                Image(systemName: "flame").font(.system(size: 15, weight: .semibold))
-                Text("\(entry.base.streak)").font(.syneFixed(.extraBold, size: 18))
+                Image(systemName: "flame").font(.system(size: 19, weight: .semibold))
+                Text("\(entry.base.streak)").font(.syneFixed(.extraBold, size: 22))
             }
             .accessibilityLabel(Text("\(entry.base.streak)-day streak"))
         case .grid:
@@ -224,7 +224,8 @@ struct DailyLockView: View {
     private var boxes: some View {
         let solved = entry.base.solvedToday != nil
         let done = solved ? Array(repeating: true, count: 9) : entry.base.dailyInProgress?.boxes ?? Array(repeating: false, count: 9)
-        let size: CGFloat = 11, gap: CGFloat = 2.5
+        // no round backdrop: the boxes stand alone on the wallpaper, so they get the whole slot
+        let size: CGFloat = 15, gap: CGFloat = 3
         return ZStack {
             Grid(horizontalSpacing: gap, verticalSpacing: gap) {
                 ForEach(0..<3) { r in
@@ -234,16 +235,16 @@ struct DailyLockView: View {
                             if solved && k == 4 {
                                 Color.clear.frame(width: size, height: size)
                             } else if done[k] {
-                                RoundedRectangle(cornerRadius: 3).fill(.primary).frame(width: size, height: size)
+                                RoundedRectangle(cornerRadius: 4).fill(.primary).frame(width: size, height: size)
                             } else {
-                                RoundedRectangle(cornerRadius: 3).strokeBorder(.primary, lineWidth: 1.4).frame(width: size, height: size)
+                                RoundedRectangle(cornerRadius: 4).strokeBorder(.primary, lineWidth: 1.6).frame(width: size, height: size)
                             }
                         }
                     }
                 }
             }
             if solved {
-                Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy))
+                Image(systemName: "checkmark").font(.system(size: 13, weight: .heavy))
             }
         }
         .accessibilityElement()
