@@ -4,7 +4,7 @@ import SudokuGame
 
 /// Launch arguments used by CI to open the app on a given screen for screenshots
 /// (scripts/screenshots.sh). With any of them, the app uses a throwaway store.
-///   -screen home|play|hint|win|over|daily|me|stats|trophies|settings|tips|onboarding|unlock   -level easy…extreme   -seed 42   -demoMoves 12
+///   -screen home|play|hint|win|over|daily|me|stats|trophies|settings|tips|onboarding|unlock|widgets   -level easy…extreme   -seed 42   -demoMoves 12
 ///   -obPage 0…3 (with -screen onboarding), -obWalk 1 to get there from page 1 with Next, as a person would
 enum Launch {
     static let arguments = ProcessInfo.processInfo.arguments

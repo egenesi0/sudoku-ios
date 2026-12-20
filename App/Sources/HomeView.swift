@@ -38,6 +38,11 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
         // a one-screen layout: past this the cards can't fit their words
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .onChange(of: router.pendingNew, initial: true) { _, level in
+            guard let level else { return }
+            router.pendingNew = nil
+            confirmLevel = level
+        }
         .confirmationDialog(
             "Start a new \(confirmLevel?.title ?? "") game?",
             isPresented: Binding(get: { confirmLevel != nil }, set: { if !$0 { confirmLevel = nil } }),

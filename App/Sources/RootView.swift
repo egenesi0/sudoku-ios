@@ -20,6 +20,9 @@ final class Router {
     /// How to play: on first launch, and from Settings.
     var showOnboarding = !UserDefaults.standard.bool(forKey: "onboarded") && !Launch.isScreenshot
     private(set) var session: PlaySession?
+    /// A new game asked for by a link (widget, quick action) while a game is in progress:
+    /// Home asks first, as for its own New game button.
+    var pendingNew: Level?
 
     init(app: AppModel) {
         self.app = app
@@ -64,7 +67,13 @@ final class Router {
             // a locked or random level becomes a random open one
             let open = Level.allCases.filter(app.isOpen)
             let level = q.flatMap(Level.init(rawValue:)).flatMap { app.isOpen($0) ? $0 : nil } ?? open.randomElement() ?? .easy
-            newGame(level)
+            if app.wouldReplace() {
+                tab = .play
+                playPath = []
+                pendingNew = level
+            } else {
+                newGame(level)
+            }
         case "continue", "play":
             resume()
         case "stats":
@@ -120,6 +129,9 @@ struct RootView: View {
             }
         }
         .tint(.accentColor)
+        .overlay {
+            if Launch.screen == "widgets" { WidgetGallery() }
+        }
         .preferredColorScheme(appearance == "light" ? .light : appearance == "dark" ? .dark : nil)
         .onOpenURL { router.handle($0) }
         // a win that opens a level: its trophy comes up over the win screen, a moment later
@@ -160,12 +172,17 @@ struct RootView: View {
             Launch.apply(to: router)
             if !Launch.isScreenshot && AppModel.cloudEnabled { app.setCloud(enabled: true) }
         }
+        .onChange(of: pureBlack) { WidgetShare.publish(app, redrawing: true) }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active && !Launch.isScreenshot {
                 app.rescheduleReminders()
                 app.syncCloud()
+                WidgetShare.publish(app)
             }
-            if phase == .background { QuickActions.update(resumable: app.resumable != nil) }
+            if phase == .background {
+                QuickActions.update(resumable: app.resumable != nil)
+                WidgetShare.publish(app, redrawing: true)
+            }
         }
         // last, so the sheets and covers above get it too
         .environment(\.pureBlack, pureBlack)
