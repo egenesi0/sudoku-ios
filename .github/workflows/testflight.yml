@@ -97,6 +97,13 @@ jobs:
           </plist>
           PLIST
           app="$RUNNER_TEMP/Sudoku.xcarchive/Products/Applications/Sudoku.app"
+          # The embedded frameworks (Google Mobile Ads, UMP) keep the vendor's signature, which the
+          # unsigned archive's copy step breaks; App Store Connect then rejects them. Re-sign them
+          # ad hoc first, so the export signs every one of them with the distribution certificate.
+          for fw in "$app"/Frameworks/*.framework "$app"/Frameworks/*.dylib; do
+            [ -e "$fw" ] || continue
+            codesign --force --sign - --timestamp=none --preserve-metadata=identifier "$fw"
+          done
           codesign --force --sign - --entitlements "$RUNNER_TEMP/Sudoku.entitlements" "$app"
           codesign -d --entitlements - "$app"
 
