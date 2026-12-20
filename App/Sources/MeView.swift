@@ -61,7 +61,7 @@ struct MeView: View {
                     }
                 }
             } header: { MeHeader("Progress") }
-            .listRowBackground(Color.card)
+            .listRowBackground(Rectangle().fill(ThemeColor.card))
 
             Section {
                 if gameCenter.signedIn || Launch.isScreenshot {
@@ -81,7 +81,7 @@ struct MeView: View {
                     }
                 }
             } header: { MeHeader("Game Center") }
-            .listRowBackground(Color.card)
+            .listRowBackground(Rectangle().fill(ThemeColor.card))
 
             Section {
                 MeRow(icon: "icloud", title: "Sync with iCloud", note: cloudNote) {
@@ -94,7 +94,7 @@ struct MeView: View {
                     .labelsHidden()
                 }
             } header: { MeHeader("iCloud") }
-            .listRowBackground(Color.card)
+            .listRowBackground(Rectangle().fill(ThemeColor.card))
 
             Section {
                 NavigationLink(value: MePage.settings) {
@@ -104,7 +104,7 @@ struct MeView: View {
                     MeRow(icon: "questionmark.circle", title: "How to play", note: nil) { EmptyView() }
                 }
             } header: { MeHeader("App") }
-            .listRowBackground(Color.card)
+            .listRowBackground(Rectangle().fill(ThemeColor.card))
 
             Section {
                 Button { showTips = true } label: {
@@ -127,7 +127,7 @@ struct MeView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 12)
             }
-            .listRowBackground(Color.card)
+            .listRowBackground(Rectangle().fill(ThemeColor.card))
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
@@ -232,7 +232,7 @@ private struct Summary: View {
                 .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .card(fill: gold ? Color.goldSoft : Color.card)
+        .card(fill: gold ? ThemeColor(.goldSoft) : .card)
         .accessibilityElement(children: .combine)
     }
 
@@ -430,7 +430,7 @@ private struct StatsCards: View {
                 .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card(fill: gold ? Color.goldSoft : Color.card)
+        .card(fill: gold ? ThemeColor(.goldSoft) : .card)
         .accessibilityElement(children: .combine)
     }
 
@@ -547,9 +547,9 @@ struct Trophies: View {
 
 extension View {
     /// The app's rounded card.
-    func card(fill: Color = .card) -> some View {
+    func card(fill: ThemeColor = .card) -> some View {
         padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(fill, in: .rect(cornerRadius: 24))
+            .cardBackground(fill, cornerRadius: 24)
     }
 }

@@ -129,7 +129,7 @@ private struct Chips: View {
                 }
                 .foregroundStyle(g.mistakes > 0 ? Color.danger : Color.textSecondary)
                 .padding(.horizontal, 14).frame(height: 36)
-                .background(g.mistakes > 0 ? Color.dangerSoft : Color.card, in: .rect(cornerRadius: 12))
+                .cardBackground(g.mistakes > 0 ? ThemeColor(.dangerSoft) : .card, cornerRadius: 12)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(s.mistakeLimit ? Text("Mistakes \(g.mistakes) of \(GameRules.maxMistakes)") : Text("Mistakes \(g.mistakes)"))
             }
@@ -141,7 +141,7 @@ private struct Chips: View {
                         .font(.syne(.bold, size: 17, relativeTo: .headline).monospacedDigit())
                 }
                 .padding(.horizontal, 14).frame(height: 36)
-                .background(Color.card, in: .rect(cornerRadius: 12))
+                .cardBackground(cornerRadius: 12)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Time \(formatTime(g.time))")
             }
@@ -199,7 +199,7 @@ private struct ToolButton: View {
             }
             .frame(maxWidth: .infinity, minHeight: 60)
             .foregroundStyle(on ? Color.onAccent : Color.primary.opacity(isEnabled ? 0.85 : 0.35))
-            .background(on ? Color.accentColor : Color.card, in: .rect(cornerRadius: 16))
+            .cardBackground(on ? ThemeColor(.accentColor) : .card, cornerRadius: 16)
             .overlay(alignment: .topTrailing) {
                 if let badge {
                     Text("\(badge)")

@@ -282,7 +282,7 @@ private struct DemoBoard: View {
             placed(cell, on: page == 2)
         }
         .frame(width: side, height: side)
-        .background(Color.card)
+        .background(ThemeColor.card)
         .clipShape(.rect(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.line, lineWidth: 1.5))
         .accessibilityHidden(true)
@@ -390,7 +390,7 @@ private struct DemoPad: View {
                     .font(.syneFixed(.bold, size: min(22, key * 0.55)))
                     .foregroundStyle(Color.accentColor)
                     .frame(width: key, height: key)
-                    .background(Color.card, in: .rect(cornerRadius: 10))
+                    .cardBackground(cornerRadius: 10)
                     .overlay {
                         if d == 6 {
                             RoundedRectangle(cornerRadius: 12)
@@ -443,7 +443,7 @@ private struct ToolCards: View {
                     Spacer(minLength: 0)
                 }
                 .padding(14)
-                .background(Color.card, in: .rect(cornerRadius: 18))
+                .cardBackground(cornerRadius: 18)
                 .opacity(shown ? 1 : 0)
                 .offset(x: shown || reduceMotion ? 0 : 48)
                 .animation(Demo.step(shown, 0.15 + Double(j) * 0.08, duration: 0.55, reduced: reduceMotion), value: shown)

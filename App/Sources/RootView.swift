@@ -135,6 +135,7 @@ struct RootView: View {
                 UnlockSheet(level: lv) { unlockSeen() }
                     .presentationDetents([.height(440)])
                     .presentationCornerRadius(32)
+                    .sheetBackground()
             }
         }
         .fullScreenCover(isPresented: $router.showOnboarding) {

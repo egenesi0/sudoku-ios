@@ -79,6 +79,7 @@ struct TipJarSheet: View {
         .presentationDetents([.height(height)])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(32)
+        .sheetBackground()
     }
 
     private var content: some View {
@@ -116,7 +117,7 @@ struct TipJarSheet: View {
                         .disabled((product == nil && !Self.demo) || jar.buying != nil)
                     }
                     .padding(14)
-                    .background(Color.card2, in: .rect(cornerRadius: 20))
+                    .cardBackground(.card2, cornerRadius: 20)
                 }
             }
             if !jar.loading && jar.products.isEmpty && !Self.demo {

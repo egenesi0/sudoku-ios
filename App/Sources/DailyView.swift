@@ -92,7 +92,7 @@ struct DailyView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(18)
-        .background(Color.card, in: .rect(cornerRadius: 28))
+        .cardBackground(cornerRadius: 28)
         .clipped()
     }
 
@@ -161,7 +161,7 @@ struct DailyView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.card, in: .rect(cornerRadius: 28))
+        .cardBackground(cornerRadius: 28)
         .animation(.snappy(duration: 0.2), value: selected)
     }
 }

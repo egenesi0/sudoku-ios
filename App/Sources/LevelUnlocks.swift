@@ -42,7 +42,7 @@ struct LevelMedal: View {
 
     var body: some View {
         ZStack {
-            Circle().fill(earned ? AnyShapeStyle(level.medalColor.gradient) : AnyShapeStyle(Color.card2))
+            Circle().fill(earned ? AnyShapeStyle(level.medalColor.gradient) : AnyShapeStyle(ThemeColor.card2))
             Circle().strokeBorder(.white.opacity(earned ? 0.45 : 0), lineWidth: size * 0.03).padding(size * 0.1)
             Image(systemName: earned ? "medal.fill" : "lock.fill")
                 .font(.system(size: size * 0.4, weight: .semibold))
@@ -91,7 +91,7 @@ struct LevelTrophies: View {
         }
         .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
         .padding(16)
-        .background(Color.card, in: .rect(cornerRadius: 22))
+        .cardBackground(cornerRadius: 22)
         .accessibilityElement(children: .combine)
     }
 }
