@@ -35,6 +35,9 @@ targets:
     sources:
       - path: Sources
       - path: Resources
+      # the widgets' views, for the screenshot gallery (WidgetGallery.swift)
+      - path: ../Widgets
+        excludes: [SudokuWidgets.swift, Compat.swift, "Assets.xcassets", "Assets.xcassets/**"]
     dependencies:
       - package: SudokuEngine
         product: SudokuEngine
@@ -44,6 +47,7 @@ targets:
         product: GoogleMobileAds
       - package: GoogleUserMessagingPlatform
         product: GoogleUserMessagingPlatform
+      - target: SudokuWidgets
     # iCloud key-value storage for sync (CloudSync.swift) and Game Center (GameCenter.swift).
     # TestFlight builds archive unsigned, so testflight.yml signs the archived app with these
     # entitlements before the export.
@@ -52,6 +56,8 @@ targets:
       properties:
         com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
         com.apple.developer.game-center: true
+        # shared with the widgets (WidgetShare.swift)
+        com.apple.security.application-groups: [group.com.egenesio.sudoku]
     info:
       path: Generated/Info.plist
       properties:
@@ -137,6 +143,44 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         ENABLE_PREVIEWS: YES
+
+  # Home and Lock Screen widgets (../Widgets). They read what the app writes into the App Group.
+  SudokuWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ../Widgets
+      - path: Sources/Theme.swift
+      - path: Resources/Fonts
+      - path: Resources/Localizable.xcstrings
+    dependencies:
+      - package: SudokuEngine
+        product: SudokuEngine
+      - package: SudokuEngine
+        product: SudokuGame
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Generated/SudokuWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.egenesio.sudoku]
+    info:
+      path: Generated/SudokuWidgets-Info.plist
+      properties:
+        CFBundleDisplayName: Sudoku
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts: [Syne-SemiBold.ttf, Syne-Bold.ttf, Syne-ExtraBold.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.egenesio.sudoku.widgets
+        PRODUCT_NAME: SudokuWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
 
 schemes:
   Sudoku:

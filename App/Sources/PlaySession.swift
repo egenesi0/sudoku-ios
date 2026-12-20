@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import SudokuEngine
 import SudokuGame
+import UIKit
 
 /// The play screen's state around one `Game`: selection, notes mode, the locked number, the
 /// hint being explained, the clock, and the end of the game. Every change is saved through
@@ -23,16 +24,38 @@ final class PlaySession {
     /// The streak before a loss, for the game over screen.
     private(set) var lostStreak = 0
     var showOver = false
-    /// A rewarded video is on screen (for a hint or to continue).
+    /// After the third mistake: the popup asking whether to watch a video and carry on.
+    var askContinue = false
+    /// Out of hints: the popup asking whether to watch a video for one more.
+    var askVideoHint = false
+    /// A rewarded video is loading or on screen (for a hint or to continue).
     private(set) var watching = false
     /// The last video couldn't be shown, so the screen can say so.
     private(set) var videoFailed = false
     /// Cells that just changed, for a short animation: (cell, kind, id).
     private(set) var pulse: (cells: [Int], kind: PulseKind, id: Int) = ([], .place, 0)
+    /// The celebration when a row, column or box is completed (and, over the whole board, when
+    /// the puzzle is solved): a ripple out from the last number, and a sheen over each unit.
+    private(set) var unitPlay = UnitPlay()
+    /// The last celebration each unit (0-26) took part in, so only its own sheen plays.
+    private(set) var unitTriggers = Array(repeating: 0, count: 27)
     /// The last points won, shown floating over the cell.
     private(set) var floatingScore: (cell: Int, points: Int, id: Int)?
 
-    enum PulseKind { case place, wrong, wave, hint }
+    enum PulseKind { case place, wrong, hint }
+
+    /// A completed unit's celebration. Delays in seconds from the start; `id` restarts it.
+    struct UnitPlay: Equatable {
+        var id = 0
+        /// When each cell's ripple starts: the farther from the last number, the later.
+        var delays: [Int: Double] = [:]
+        /// The completed units (0-8 rows, 9-17 columns, 18-26 boxes), which get the sheen.
+        var units: [Int] = []
+        /// The number that completed them.
+        var origin = -1
+        /// The puzzle is solved: a bigger, slower wave over the whole board.
+        var win = false
+    }
 
     /// The hint's explanation played on the board, as playHint in game.js: the target's row,
     /// column and box (a hidden single: its one unit) are swept in turn, the cells that lost the
@@ -196,7 +219,7 @@ final class PlaySession {
             }
             if !units.isEmpty {
                 Feedback.shared.play(.unit)
-                animate(Array(Set(units.flatMap { SudokuEngine.units[$0] })), .wave)
+                celebrate(units, from: i)
             } else {
                 Feedback.shared.play(fromHint ? .hint : .place)
                 animate([i], fromHint ? .hint : .place)
@@ -207,6 +230,23 @@ final class PlaySession {
 
     private func animate(_ cells: [Int], _ kind: PulseKind) {
         pulse = (cells, kind, pulse.id + 1)
+    }
+
+    /// Distance between two cells in steps, diagonals counting as one.
+    private static func steps(_ a: Int, _ b: Int) -> Int {
+        max(abs(rowOf[a] - rowOf[b]), abs(colOf[a] - colOf[b]))
+    }
+
+    /// Ripples out from cell `origin` over the completed units.
+    private func celebrate(_ units: [Int], from origin: Int) {
+        var delays: [Int: Double] = [:]
+        for u in units {
+            for c in SudokuEngine.units[u] {
+                delays[c] = Double(Self.steps(c, origin)) * 0.055
+            }
+        }
+        unitPlay = UnitPlay(id: unitPlay.id + 1, delays: delays, units: units, origin: origin)
+        for u in units { unitTriggers[u] = unitPlay.id }
     }
 
     func erase() {
@@ -247,8 +287,13 @@ final class PlaySession {
         }
         guard game.hints > 0 else {
             hint = nil
-            showHintSheet = true // the sheet says no hints are left, or offers a video for one more
-            if game.canEarnAdHint { AdsManager.shared.prepare() }
+            if offersVideoHint {
+                // the hint button shows a video badge: ask whether to watch one for one more
+                AdsManager.shared.prepare()
+                askVideoHint = true
+            } else {
+                showHintSheet = true // the sheet says no hints are left
+            }
             return
         }
         let h = game.findHint(selected: selected ?? -1)
@@ -333,13 +378,29 @@ final class PlaySession {
 
     // MARK: Rewarded videos
 
-    /// The hint sheet can offer a video for one more hint: the free hints are used up, the game
-    /// hasn't had its three extra ones, and a video is loaded.
+    /// The free hints are used up, the game hasn't had its three extra ones and ads are allowed:
+    /// the hint button shows a video badge, and a tap asks whether to watch one for one more.
+    var offersVideoHint: Bool { !game.isOver && game.canEarnAdHint && adsAllowed }
+
+    /// The hint sheet can offer a video for one more hint (after one couldn't be shown): a video
+    /// is loaded.
     var canOfferVideoHint: Bool { game.isActive && game.canEarnAdHint && AdsManager.shared.isReady }
 
-    /// The game over screen can offer a video to carry on: the game hasn't had its one way back,
-    /// and a video is loaded. With no video there's no button (no free continue).
-    var canOfferVideoContinue: Bool { game.lost && game.canTakeSecondChance && AdsManager.shared.isReady }
+    /// After the third mistake, a popup asks whether to watch a video and carry on: the game
+    /// hasn't had its one way back and ads are allowed. Otherwise the game over screen comes
+    /// straight away (no free continue).
+    var offersVideoContinue: Bool { game.lost && game.canTakeSecondChance && adsAllowed }
+
+    /// The game over screen offers the video again only when the one asked for couldn't be shown
+    /// and another has loaded since.
+    var canOfferVideoContinue: Bool { videoFailed && game.lost && game.canTakeSecondChance && AdsManager.shared.isReady }
+
+    /// Videos can be offered: UMP allows ads (`adsOverride` decides instead for screenshots).
+    private var adsAllowed: Bool { adsOverride ?? AdsManager.shared.canRequestAds }
+    var adsOverride: Bool?
+
+    /// How long a "Yes" waits for a video that hasn't loaded yet.
+    private static let videoWait: Duration = .seconds(8)
 
     /// Loads a video once the game gets near needing one: the free hints are used up, or one more
     /// mistake would end it.
@@ -349,14 +410,15 @@ final class PlaySession {
         if game.canEarnAdHint || (!game.won && nearLoss) { AdsManager.shared.prepare() }
     }
 
-    /// "Watch video" in the hint sheet: on the reward, one more hint, shown as any other.
+    /// "Yes" in the one-more-hint popup (or "Watch video" in the hint sheet): on the reward, one
+    /// more hint, shown as any other. If no video can be shown, the sheet says so.
     func watchVideoForHint() {
-        guard canOfferVideoHint, !watching else { return }
+        guard !game.isOver, game.canEarnAdHint, !watching else { return }
         watching = true
         videoFailed = false
         stopClock()
         Task {
-            let watched = await AdsManager.shared.show(.hint)
+            let watched = await AdsManager.shared.show(.hint, waitingUpTo: Self.videoWait)
             watching = false
             if watched && game.canEarnAdHint {
                 game.earnAdHint()
@@ -365,20 +427,27 @@ final class PlaySession {
                 videoFailed = !watched
             }
             resumeAfterVideo()
-            if watched { askHint() }
+            if watched {
+                askHint()
+            } else {
+                hint = nil
+                showHintSheet = true
+            }
         }
     }
 
-    /// "Watch a video to continue" on the game over screen: on the reward, the second chance.
+    /// "Yes" in the continue popup (or "Watch a video to continue" on the game over screen, after
+    /// a video couldn't be shown): on the reward, the second chance. Without it, game over.
     func watchVideoToContinue() {
-        guard canOfferVideoContinue, !watching else { return }
+        guard game.lost, game.canTakeSecondChance, !watching else { return }
         watching = true
         videoFailed = false
         Task {
-            let watched = await AdsManager.shared.show(.continue)
+            let watched = await AdsManager.shared.show(.continue, waitingUpTo: Self.videoWait)
             watching = false
             guard watched, game.canTakeSecondChance else {
                 videoFailed = !watched
+                showOver = true
                 return
             }
             game.continueAfterAd()
@@ -404,9 +473,17 @@ final class PlaySession {
         let bonus = game.finishWin()
         selected = nil
         lockedDigit = 0
-        animate(Array(0..<81), .wave)
+        var delays: [Int: Double] = [:]
+        for c in 0..<81 { delays[c] = Double(Self.steps(c, last)) * 0.07 }
+        unitPlay = UnitPlay(id: unitPlay.id + 1, delays: delays, origin: last, win: true)
         Feedback.shared.play(.win)
-        win = app.booked(win: game, bonus: bonus)
+        let summary = app.booked(win: game, bonus: bonus)
+        // the win screen comes once the wave has crossed the board
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(UIAccessibility.isReduceMotionEnabled ? 300 : 1100))
+            guard let self, self.game.won else { return }
+            self.win = summary
+        }
     }
 
     private func lose() {
@@ -419,8 +496,15 @@ final class PlaySession {
         if game.canTakeSecondChance { AdsManager.shared.prepare() }
         Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(700))
-            self?.showOver = true
+            guard let self, self.game.lost else { return }
+            if self.offersVideoContinue { self.askContinue = true } else { self.showOver = true }
         }
+    }
+
+    /// "No" in the continue popup: the game over screen.
+    func declineContinue() {
+        askContinue = false
+        showOver = true
     }
 
     /// "Try again": the same puzzle from the start. The loss is booked first.
@@ -447,6 +531,8 @@ final class PlaySession {
         hint = nil
         win = nil
         showOver = false
+        askContinue = false
+        askVideoHint = false
         videoFailed = false
     }
 
@@ -479,6 +565,12 @@ final class PlaySession {
         guard let last = empty.last else { return }
         selected = last
         input(game.solution[last])
+    }
+
+    /// Uses up the free hints.
+    func demoUseHints() {
+        game.hints = 0
+        save()
     }
 
     /// Makes three mistakes.

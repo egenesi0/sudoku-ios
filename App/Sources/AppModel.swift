@@ -125,6 +125,7 @@ final class AppModel {
     func update(_ g: Game?) {
         game = g
         save("game", g)
+        WidgetShare.publish(self)
     }
 
     /// The game was won: book it and clear the slot.
@@ -191,6 +192,7 @@ final class AppModel {
         save("trophies", records.trophies)
         defaults.set(records.resetAt, forKey: Self.resetKey)
         if !applyingCloud { pushRecords() }
+        WidgetShare.publish(self)
     }
 
     /// When the stats were last reset (Records.resetAt). Not a sudoku:* key: the web game has no reset time.

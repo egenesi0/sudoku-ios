@@ -38,6 +38,11 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
         // a one-screen layout: past this the cards can't fit their words
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .onChange(of: router.pendingNew, initial: true) { _, level in
+            guard let level else { return }
+            router.pendingNew = nil
+            confirmLevel = level
+        }
         .confirmationDialog(
             "Start a new \(confirmLevel?.title ?? "") game?",
             isPresented: Binding(get: { confirmLevel != nil }, set: { if !$0 { confirmLevel = nil } }),
@@ -199,7 +204,7 @@ struct DailyCard: View {
         }
         .padding(.top, 20).padding(.horizontal, 14).padding(.bottom, solved == nil ? 14 : 20)
         .frame(maxWidth: 216)
-        .background(Color.card, in: .rect(cornerRadius: 20))
+        .cardBackground(cornerRadius: 20)
         .shadow(color: .black.opacity(0.18), radius: 18, y: 10)
         .contentShape(.rect(cornerRadius: 20))
         .onTapGesture { router.tab = .daily }

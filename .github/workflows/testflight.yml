@@ -91,6 +91,7 @@ jobs:
           <dict>
             <key>com.apple.developer.ubiquity-kvstore-identifier</key><string>${APPLE_TEAM_ID}.com.egenesio.sudoku</string>
             <key>com.apple.developer.game-center</key><true/>
+            <key>com.apple.security.application-groups</key><array><string>group.com.egenesio.sudoku</string></array>
             <key>com.apple.developer.team-identifier</key><string>${APPLE_TEAM_ID}</string>
             <key>application-identifier</key><string>${APPLE_TEAM_ID}.com.egenesio.sudoku</string>
           </dict>
@@ -104,8 +105,22 @@ jobs:
             [ -e "$fw" ] || continue
             codesign --force --sign - --timestamp=none --preserve-metadata=identifier "$fw"
           done
+          # The widgets extension shares the App Group with the app
+          cat > "$RUNNER_TEMP/SudokuWidgets.entitlements" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>com.apple.security.application-groups</key><array><string>group.com.egenesio.sudoku</string></array>
+            <key>com.apple.developer.team-identifier</key><string>${APPLE_TEAM_ID}</string>
+            <key>application-identifier</key><string>${APPLE_TEAM_ID}.com.egenesio.sudoku.widgets</string>
+          </dict>
+          </plist>
+          PLIST
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/SudokuWidgets.entitlements" "$app/PlugIns/SudokuWidgets.appex"
           codesign --force --sign - --entitlements "$RUNNER_TEMP/Sudoku.entitlements" "$app"
           codesign -d --entitlements - "$app"
+          codesign -d --entitlements - "$app/PlugIns/SudokuWidgets.appex"
 
       - name: Sign, export and upload to TestFlight
         run: |
@@ -131,6 +146,20 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      # Xcode's distribution logs say why an export failed (signing, profiles, the API key)
+      - name: Keep the distribution logs
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/distlogs"
+          cp -R "${TMPDIR:-/tmp}"/*.xcdistributionlogs "$RUNNER_TEMP/distlogs/" 2>/dev/null || true
+          find /var/folders -name '*.xcdistributionlogs' -maxdepth 6 -exec cp -R {} "$RUNNER_TEMP/distlogs/" \; 2>/dev/null || true
+          grep -rhiE "error|fail|denied|forbidden|agreement|unauthor" "$RUNNER_TEMP/distlogs" | sort -u | head -80 || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: distribution-logs
+          path: ${{ runner.temp }}/distlogs
 
       # The upload leaves no .ipa behind; the App Store profile the export made shows whether
       # the App ID has iCloud and Game Center.

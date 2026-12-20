@@ -39,7 +39,7 @@ private struct ResultList<Content: View>: View {
                 }
             }
         }
-        .background(Color.card, in: .rect(cornerRadius: 22))
+        .cardBackground(cornerRadius: 22)
     }
 }
 
@@ -54,7 +54,7 @@ private struct BigButton: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .foregroundStyle(prominent ? Color.onAccent : Color.primary)
-                .background(prominent ? Color.accentColor : Color.card, in: .rect(cornerRadius: 16))
+                .cardBackground(prominent ? ThemeColor(.accentColor) : .card, cornerRadius: 16)
         }
         .buttonStyle(.plain)
     }

@@ -35,6 +35,7 @@ struct PlayScreen: View {
             ZStack {
                 BoardView(session: session)
                 if game.paused { PausedOverlay { session.setPaused(false) } }
+                if session.watching && !AdsManager.shared.isShowing { VideoLoading() }
             }
             ToolRow(session: session)
             NumberPad(session: session)
@@ -80,6 +81,20 @@ struct PlayScreen: View {
             Button("Restart", role: .destructive) { session.restart() }
         } message: {
             Text("Your numbers, notes and points on this puzzle will be cleared.")
+        }
+        .alert("Continue with a video?", isPresented: $session.askContinue) {
+            Button("Yes") { session.watchVideoToContinue() }
+                .keyboardShortcut(.defaultAction)
+            Button("No", role: .cancel) { session.declineContinue() }
+        } message: {
+            Text("Watch a short video to take back your last mistake and keep playing.")
+        }
+        .alert("One more hint?", isPresented: $session.askVideoHint) {
+            Button("Yes") { session.watchVideoForHint() }
+                .keyboardShortcut(.defaultAction)
+            Button("No", role: .cancel) {}
+        } message: {
+            Text("Watch a short video for one more hint? (\(game.adHintsLeft) left for this game)")
         }
         .sheet(isPresented: $session.showHintSheet) {
             HintSheet(session: session)
@@ -129,7 +144,7 @@ private struct Chips: View {
                 }
                 .foregroundStyle(g.mistakes > 0 ? Color.danger : Color.textSecondary)
                 .padding(.horizontal, 14).frame(height: 36)
-                .background(g.mistakes > 0 ? Color.dangerSoft : Color.card, in: .rect(cornerRadius: 12))
+                .cardBackground(g.mistakes > 0 ? ThemeColor(.dangerSoft) : .card, cornerRadius: 12)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(s.mistakeLimit ? Text("Mistakes \(g.mistakes) of \(GameRules.maxMistakes)") : Text("Mistakes \(g.mistakes)"))
             }
@@ -141,12 +156,44 @@ private struct Chips: View {
                         .font(.syne(.bold, size: 17, relativeTo: .headline).monospacedDigit())
                 }
                 .padding(.horizontal, 14).frame(height: 36)
-                .background(Color.card, in: .rect(cornerRadius: 12))
+                .cardBackground(cornerRadius: 12)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Time \(formatTime(g.time))")
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+}
+
+/// A small video glyph on the hint icon: a video can earn one more hint.
+private struct VideoBadge: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    var body: some View {
+        Image(systemName: "play.rectangle.fill")
+            .font(.system(size: 13, weight: .semibold))
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(Color.onAccent, Color.accentColor)
+            .padding(2)
+            .background(ThemeColor.card, in: .rect(cornerRadius: 5))
+            .scaleEffect(shown || reduceMotion ? 1 : 0.3)
+            .opacity(shown || reduceMotion ? 1 : 0)
+            .onAppear { withAnimation(.spring(duration: 0.4, bounce: 0.5)) { shown = true } }
+            .accessibilityHidden(true)
+    }
+}
+
+/// Shown over the board while a video the player asked for is still loading.
+private struct VideoLoading: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            ProgressView()
+            Text("Loading video…").font(.subheadline.weight(.semibold))
+        }
+        .padding(.horizontal, 18).padding(.vertical, 12)
+        .glassEffect(.regular, in: .capsule)
+        .transition(.opacity)
     }
 }
 
@@ -175,8 +222,13 @@ private struct ToolRow: View {
             ToolButton(title: "Erase", icon: "eraser") { session.erase() }
             ToolButton(title: "Notes", icon: "pencil", on: session.notesMode) { session.toggleNotesMode() }
                 .accessibilityValue(session.notesMode ? "On" : "Off")
-            ToolButton(title: "Hint", icon: "lightbulb", badge: session.hintsLeft) { session.askHint() }
-                .accessibilityValue("\(session.hintsLeft) left")
+            if session.offersVideoHint {
+                ToolButton(title: "Hint", icon: "lightbulb", videoBadge: true) { session.askHint() }
+                    .accessibilityValue("Watch a video for one more")
+            } else {
+                ToolButton(title: "Hint", icon: "lightbulb", badge: session.hintsLeft) { session.askHint() }
+                    .accessibilityValue("\(session.hintsLeft) left")
+            }
         }
         .disabled(!session.game.isActive)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -188,6 +240,8 @@ private struct ToolButton: View {
     var icon: String
     var on = false
     var badge: Int?
+    /// Out of hints, with a video able to earn one more: a small video badge on the icon.
+    var videoBadge = false
     var action: () -> Void
     @Environment(\.isEnabled) private var isEnabled
 
@@ -195,11 +249,14 @@ private struct ToolButton: View {
         Button(action: action) {
             VStack(spacing: 5) {
                 Image(systemName: icon).font(.title3)
+                    .overlay(alignment: .bottomTrailing) {
+                        if videoBadge { VideoBadge().offset(x: 11, y: 6) }
+                    }
                 Text(title).font(.footnote)
             }
             .frame(maxWidth: .infinity, minHeight: 60)
             .foregroundStyle(on ? Color.onAccent : Color.primary.opacity(isEnabled ? 0.85 : 0.35))
-            .background(on ? Color.accentColor : Color.card, in: .rect(cornerRadius: 16))
+            .cardBackground(on ? ThemeColor(.accentColor) : .card, cornerRadius: 16)
             .overlay(alignment: .topTrailing) {
                 if let badge {
                     Text("\(badge)")

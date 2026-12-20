@@ -43,6 +43,7 @@ struct HintSheet: View {
         }
         .padding(20)
         .presentationCornerRadius(32)
+        .sheetBackground()
     }
 
     @ViewBuilder private var buttons: some View {

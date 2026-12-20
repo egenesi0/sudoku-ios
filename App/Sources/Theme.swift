@@ -14,10 +14,13 @@ extension Color {
     /// Screen background in light mode and in the standard dark mode. Views use the
     /// `.appBackground` style, which turns pure black in dark mode when "Pure black" is on.
     static let appBackgroundStandard = dynamic(0xf6f9fc, 0x1b1b1b)
-    /// Cards, list rows, the board.
-    static let card = dynamic(0xffffff, 0x262626)
-    /// Buttons and chips on a card.
-    static let card2 = dynamic(0xf7f9fb, 0x303030)
+    /// Cards, list rows, the board, in light mode and the standard dark mode. Views use
+    /// `ThemeColor.card`, which turns black too when Pure black is on.
+    static let cardStandard = dynamic(0xffffff, 0x262626)
+    /// Buttons and chips on a card (see `ThemeColor.card2`).
+    static let card2Standard = dynamic(0xf7f9fb, 0x303030)
+    /// Pure black: the hairline that outlines cards and buttons, which are black on black.
+    static let pureBlackOutline = Color(white: 0.17)
     /// Thin separators and grid lines.
     static let line = dynamic(0xe3e8ee, 0x3a3a3a)
     static let textSecondary = dynamic(0x77756f, 0x9a9a9f)
@@ -32,15 +35,80 @@ extension Color {
 }
 
 extension EnvironmentValues {
-    /// Settings > Appearance > Pure black: a black (OLED) screen background in dark mode.
+    /// Settings > Appearance > Pure black: in dark mode the screen, the cards and the sheets
+    /// are all black (for OLED screens).
     @Entry var pureBlack = false
+
+    /// Dark mode with Pure black on.
+    var isPureBlack: Bool { colorScheme == .dark && pureBlack }
+}
+
+/// A surface colour that turns black in dark mode when Pure black is on.
+struct ThemeColor: ShapeStyle {
+    var standard: Color
+    var pureBlack: Color
+
+    init(_ standard: Color, pureBlack: Color? = nil) {
+        self.standard = standard
+        self.pureBlack = pureBlack ?? standard
+    }
+
+    func resolve(in environment: EnvironmentValues) -> Color {
+        environment.isPureBlack ? pureBlack : standard
+    }
+
+    /// Cards, list rows, the board.
+    static let card = ThemeColor(.cardStandard, pureBlack: .black)
+    /// Buttons and chips on a card: just off black, so they still read on a black card.
+    static let card2 = ThemeColor(.card2Standard, pureBlack: Color(white: 0.09))
+}
+
+extension View {
+    /// A rounded card or button background. With Pure black on, a card's fill is black and a
+    /// hairline keeps its shape on the black screen.
+    func cardBackground(_ fill: ThemeColor = .card, cornerRadius: CGFloat) -> some View {
+        modifier(CardBackground(fill: fill, cornerRadius: cornerRadius))
+    }
+
+    /// Sheets: black with Pure black on, the system sheet background otherwise.
+    func sheetBackground() -> some View { modifier(SheetBackground()) }
+}
+
+private struct CardBackground: ViewModifier {
+    var fill: ThemeColor
+    var cornerRadius: CGFloat
+    @Environment(\.isPureBlack) private var isPureBlack
+
+    func body(content: Content) -> some View {
+        content
+            .background(fill, in: .rect(cornerRadius: cornerRadius))
+            .overlay {
+                if isPureBlack && fill.pureBlack == .black {
+                    RoundedRectangle(cornerRadius: cornerRadius)
+                        .strokeBorder(Color.pureBlackOutline, lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+            }
+    }
+}
+
+private struct SheetBackground: ViewModifier {
+    @Environment(\.isPureBlack) private var isPureBlack
+
+    func body(content: Content) -> some View {
+        if isPureBlack {
+            content.presentationBackground(.black)
+        } else {
+            content
+        }
+    }
 }
 
 /// The screen background: the app's light or dark background, or black in dark mode when
 /// Pure black is on.
 struct AppBackgroundStyle: ShapeStyle {
     func resolve(in environment: EnvironmentValues) -> Color {
-        environment.colorScheme == .dark && environment.pureBlack ? .black : .appBackgroundStandard
+        environment.isPureBlack ? .black : .appBackgroundStandard
     }
 }
 

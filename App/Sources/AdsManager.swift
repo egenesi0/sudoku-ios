@@ -171,6 +171,19 @@ final class AdsManager: NSObject, FullScreenContentDelegate {
         return watched
     }
 
+    /// Shows a video once one is loaded, waiting up to `wait` for it to load first (the player
+    /// has just said yes to watching one). True only when it was watched to the reward.
+    func show(_ reward: Reward, waitingUpTo wait: Duration) async -> Bool {
+        if !isReady {
+            prepare()
+            let end = ContinuousClock.now + wait
+            while !isReady, canRequestAds, ContinuousClock.now < end {
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        }
+        return await show(reward)
+    }
+
     private func finished(_ watched: Bool) {
         finish?.resume(returning: watched)
         finish = nil
