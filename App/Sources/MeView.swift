@@ -131,7 +131,7 @@ struct MeView: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .toolbar(.hidden, for: .navigationBar)
         .foregroundStyle(Color.primary)
         .navigationDestination(for: MePage.self) { page in
@@ -266,7 +266,7 @@ struct StatsView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .navigationBarTitleDisplayMode(.inline)
         .animation(.snappy(duration: 0.25), value: levelName)
         .confirmationDialog("Reset all statistics? This can't be undone.", isPresented: $askReset, titleVisibility: .visible) {
@@ -324,7 +324,7 @@ struct TrophiesView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

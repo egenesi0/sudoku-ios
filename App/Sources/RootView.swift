@@ -84,6 +84,7 @@ struct RootView: View {
     @State private var app: AppModel
     @State private var router: Router
     @AppStorage("appearance") private var appearance = "system"
+    @AppStorage("pureBlack") private var pureBlack = false
     @Environment(\.scenePhase) private var scenePhase
     /// The unlocked level whose "New trophy" sheet is up.
     @State private var announcing: Level?
@@ -166,6 +167,8 @@ struct RootView: View {
             }
             if phase == .background { QuickActions.update(resumable: app.resumable != nil) }
         }
+        // last, so the sheets and covers above get it too
+        .environment(\.pureBlack, pureBlack)
     }
 
     /// The trophy sheet was closed: on to the next level the same win opened, if any.

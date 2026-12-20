@@ -11,8 +11,9 @@ extension Color {
         })
     }
 
-    /// Screen background.
-    static let appBackground = dynamic(0xf6f9fc, 0x1b1b1b)
+    /// Screen background in light mode and in the standard dark mode. Views use the
+    /// `.appBackground` style, which turns pure black in dark mode when "Pure black" is on.
+    static let appBackgroundStandard = dynamic(0xf6f9fc, 0x1b1b1b)
     /// Cards, list rows, the board.
     static let card = dynamic(0xffffff, 0x262626)
     /// Buttons and chips on a card.
@@ -28,6 +29,23 @@ extension Color {
     /// Hint explanations.
     static let gold = dynamic(0x9a6a00, 0xf5b942)
     static let goldSoft = dynamic(0xf6ead0, 0x3d3220)
+}
+
+extension EnvironmentValues {
+    /// Settings > Appearance > Pure black: a black (OLED) screen background in dark mode.
+    @Entry var pureBlack = false
+}
+
+/// The screen background: the app's light or dark background, or black in dark mode when
+/// Pure black is on.
+struct AppBackgroundStyle: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> Color {
+        environment.colorScheme == .dark && environment.pureBlack ? .black : .appBackgroundStandard
+    }
+}
+
+extension ShapeStyle where Self == AppBackgroundStyle {
+    static var appBackground: AppBackgroundStyle { AppBackgroundStyle() }
 }
 
 /// Syne (OFL) for titles and digits; the rest of the text is the system font.

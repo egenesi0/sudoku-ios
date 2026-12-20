@@ -87,6 +87,11 @@ shots=(
 
 # The main set on a 6.3" Pro, light and dark.
 shoot "$(simulator 'iPhone \d+ Pro')" pro large "light dark" "${shots[@]}"
+# Dark mode with Settings > Pure black on (OLED).
+shoot "$(simulator 'iPhone \d+ Pro')" pro-black large dark \
+  "${home} -pureBlack YES" "${play} -pureBlack YES" \
+  "6-daily|-screen daily -pureBlack YES" "7-me|-screen me -level hard -pureBlack YES" \
+  "8-settings|-screen settings -pureBlack YES"
 # Smallest and largest screens.
 small=$(simulator 'iPhone SE.*' || true)
 [ -n "$small" ] || small=$(simulator 'iPhone \d+e')

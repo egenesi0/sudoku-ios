@@ -69,6 +69,7 @@ struct WinScreen: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.pureBlack) private var pureBlack
     @State private var shareImage: Image?
 
     var body: some View {
@@ -97,8 +98,8 @@ struct WinScreen: View {
             }
         }
         .padding(20)
-        .background(Color.appBackground.ignoresSafeArea())
-        .task(id: colorScheme) { renderShareImage() }
+        .background(.appBackground)
+        .task(id: [colorScheme == .dark, pureBlack]) { renderShareImage() }
     }
 
     private var shareTitle: String {
@@ -110,6 +111,7 @@ struct WinScreen: View {
     private func renderShareImage() {
         let card = WinShareCard(game: game, summary: summary)
             .environment(\.colorScheme, colorScheme)
+            .environment(\.pureBlack, pureBlack)
             .environment(\.dynamicTypeSize, min(dynamicTypeSize, .xxLarge))
         let renderer = ImageRenderer(content: card)
         renderer.scale = 3
@@ -190,7 +192,7 @@ private struct WinShareCard: View {
         .padding(.top, 8)
         .padding(.bottom, 24)
         .frame(width: 390)
-        .background(Color.appBackground)
+        .background(.appBackground)
     }
 }
 
@@ -276,6 +278,6 @@ struct GameOverScreen: View {
             }
         }
         .padding(20)
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
     }
 }

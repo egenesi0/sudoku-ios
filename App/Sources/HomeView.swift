@@ -34,7 +34,7 @@ struct HomeView: View {
         .background {
             FadedBoard().ignoresSafeArea()
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .toolbar(.hidden, for: .navigationBar)
         // a one-screen layout: past this the cards can't fit their words
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -87,7 +87,7 @@ struct HomeView: View {
                         Image(systemName: "play.fill")
                             .font(.body)
                     }
-                    .foregroundStyle(Color.appBackground)
+                    .foregroundStyle(.appBackground)
                     .padding(.leading, 24).padding(.trailing, 22)
                     .frame(maxWidth: .infinity, minHeight: 64)
                     .background(Color.primary, in: .capsule)
