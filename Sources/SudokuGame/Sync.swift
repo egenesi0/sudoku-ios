@@ -4,7 +4,8 @@
 //
 // - Settings, appearance and the game in progress: the newest copy wins (Stamped).
 // - Stats per level: counters and bests never go down (max), the best time is the lowest, and the
-//   current streak comes from the copy that changed last.
+//   current streak comes from the copy that changed last. The ranked stats (games that weren't
+//   relaxed) follow the same rules.
 // - History: union of both lists, oldest first, the last 50 kept.
 // - Dailies: union by date; if both solved the same day, the higher score stays.
 // - Trophies (unlocked levels): union; the earlier day stays. A reset doesn't touch them.
@@ -48,6 +49,10 @@ extension LevelStats {
             (r.bestTime, r.bestDate) = o.bestTime < bestTime ? (o.bestTime, o.bestDate) : (bestTime, bestDate)
         }
         r.bestStreak = max(r.bestStreak, r.streak)
+        r.rankedBestTime = [rankedBestTime, o.rankedBestTime].filter { $0 > 0 }.min() ?? 0
+        r.rankedPerfect = max(rankedPerfect, o.rankedPerfect)
+        r.rankedStreak = newer.rankedStreak
+        r.rankedBestStreak = max(rankedBestStreak, o.rankedBestStreak, r.rankedStreak)
         return r
     }
 }

@@ -1,6 +1,9 @@
 // GameCenterGoals.swift
 // The Game Center leaderboards and achievements, worked out from the records so the app only has
 // to send them (App/Sources/GameCenter.swift). The IDs are the ones set up in App Store Connect.
+// Relaxed games (Show mistakes or Mistake limit off at some point, Game.relaxed) count for neither
+// the best-time leaderboards nor the skill achievements (a level won, perfect, no hints, streaks):
+// those come from the ranked stats. Wins in total and the dailies count every game.
 
 import SudokuEngine
 
@@ -9,7 +12,8 @@ public enum GameCenterGoals {
 
     // MARK: Leaderboards
 
-    /// A level's best time in seconds (Elapsed Time - To the Second, low to high).
+    /// A level's best time in seconds (Elapsed Time - To the Second, low to high), games that
+    /// weren't relaxed only.
     public static func bestTimeLeaderboard(_ level: Level) -> String { prefix + "best." + level.rawValue }
     /// The most dailies solved on consecutive days (Integer, high to low).
     public static let dailyStreakLeaderboard = prefix + "daily.streak"
@@ -17,7 +21,7 @@ public enum GameCenterGoals {
     /// The score for every leaderboard the records have one for.
     public static func scores(_ r: Records) -> [String: Int] {
         var s: [String: Int] = [:]
-        for lv in Level.allCases where r[lv].bestTime > 0 { s[bestTimeLeaderboard(lv)] = r[lv].bestTime }
+        for lv in Level.allCases where r[lv].rankedBestTime > 0 { s[bestTimeLeaderboard(lv)] = r[lv].rankedBestTime }
         let run = DailyCalendar.longestRun(r.daily)
         if run > 0 { s[dailyStreakLeaderboard] = run }
         return s
@@ -53,9 +57,10 @@ public enum GameCenterGoals {
             p[id] = min(100, Double(done) * 100 / Double(goal))
         }
         let stats = Level.allCases.map { r[$0] }
-        for lv in Level.allCases { set(win(lv), r[lv].won, of: 1) }
-        set(perfect, stats.map(\.perfect).reduce(0, +), of: 1)
-        let bestStreak = stats.map(\.bestStreak).max() ?? 0
+        // every ranked win sets a ranked best time
+        for lv in Level.allCases { set(win(lv), r[lv].rankedBestTime > 0 ? 1 : 0, of: 1) }
+        set(perfect, stats.map(\.rankedPerfect).reduce(0, +), of: 1)
+        let bestStreak = stats.map(\.rankedBestStreak).max() ?? 0
         set(streak5, bestStreak, of: 5)
         set(streak10, bestStreak, of: 10)
         let run = DailyCalendar.longestRun(r.daily)
@@ -70,8 +75,9 @@ public enum GameCenterGoals {
         return p
     }
 
-    /// Achievements a game just won earns that the records can't show later.
+    /// Achievements a game just won earns that the records can't show later. A relaxed game earns
+    /// none.
     public static func earned(by g: Game) -> [String] {
-        g.won && g.hints == GameRules.hintsPerGame ? [noHints] : []
+        g.won && !g.relaxed && g.hints == GameRules.hintsPerGame && g.adHints == 0 ? [noHints] : []
     }
 }

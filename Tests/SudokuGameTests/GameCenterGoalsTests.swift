@@ -51,7 +51,9 @@ import SudokuEngine
     @Test func progressFromRecords() {
         var r = Records()
         r[.hard].won = 7; r[.hard].perfect = 1; r[.hard].bestStreak = 3; r[.hard].bestTime = 905
+        r[.hard].rankedPerfect = 1; r[.hard].rankedBestStreak = 3; r[.hard].rankedBestTime = 905
         r[.easy].won = 5; r[.easy].bestStreak = 6; r[.easy].bestTime = 301
+        r[.easy].rankedBestStreak = 6; r[.easy].rankedBestTime = 301
         r.daily = dailies((1...10).map { String(format: "2026-11-%02d", $0) })
         let p = GameCenterGoals.progress(r)
         #expect(p[GameCenterGoals.win(.hard)] == 100)

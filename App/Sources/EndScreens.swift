@@ -67,18 +67,67 @@ struct WinScreen: View {
     var onHome: () -> Void
     var onNewGame: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.pureBlack) private var pureBlack
+    @State private var shareImage: Image?
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Button("Close", systemImage: "xmark", action: onHome)
                     .labelStyle(.iconOnly)
                 Spacer()
-                ShareLink(item: shareText) { Label("Share", systemImage: "square.and.arrow.up").labelStyle(.iconOnly) }
+                if let shareImage {
+                    ShareLink(item: shareImage, preview: SharePreview(Text(shareTitle), image: shareImage)) {
+                        Label("Share", systemImage: "square.and.arrow.up").labelStyle(.iconOnly)
+                    }
+                }
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
             .controlSize(.large)
+            .frame(minHeight: 44)
 
+            WinSummaryContent(game: game, summary: summary)
+
+            Spacer()
+            HStack(spacing: 10) {
+                BigButton(title: "Home", action: onHome).frame(width: 118)
+                BigButton(title: game.mode == .daily ? "Done" : "New game", prominent: true, action: onNewGame)
+            }
+        }
+        .padding(20)
+        .background(.appBackground)
+        .task(id: [colorScheme == .dark, pureBlack]) { renderShareImage() }
+    }
+
+    private var shareTitle: String {
+        String(localized: "I solved a \(game.level.title) Sudoku in \(formatTime(game.time))")
+    }
+
+    /// The win page as a picture for the share sheet: the same summary on the app's
+    /// background, with the app's name and address underneath, in the current appearance.
+    private func renderShareImage() {
+        let card = WinShareCard(game: game, summary: summary)
+            .environment(\.colorScheme, colorScheme)
+            .environment(\.pureBlack, pureBlack)
+            .environment(\.dynamicTypeSize, min(dynamicTypeSize, .xxLarge))
+        let renderer = ImageRenderer(content: card)
+        renderer.scale = 3
+        renderer.isOpaque = true
+        guard let image = renderer.uiImage else { return }
+        shareImage = Image(uiImage: image)
+    }
+}
+
+/// What the win page says: the level, the time and the results.
+private struct WinSummaryContent: View {
+    var game: Game
+    var summary: WinSummary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
             Group {
                 if game.mode == .daily { Eyebrow("Solved · Daily · \(game.level.title)") } else { Eyebrow("Solved · \(game.level.title)") }
             }
@@ -115,23 +164,40 @@ struct WinScreen: View {
                     Text("\(summary.streak)")
                 }
             }
-
-            Spacer()
-            HStack(spacing: 10) {
-                BigButton(title: "Home", action: onHome).frame(width: 118)
-                BigButton(title: game.mode == .daily ? "Done" : "New game", prominent: true, action: onNewGame)
-            }
         }
-        .padding(20)
-        .background(.appBackground)
-    }
-
-    private var shareText: String {
-        String(localized: "I solved a \(game.level.title) Sudoku in \(formatTime(game.time)) with \(game.mistakes) mistakes: \(formatNumber(game.score)) points.") + " https://sudoku.egenesio.com"
     }
 }
 
-/// Mockup ios-10-game-over.
+/// The picture shared from the win page.
+private struct WinShareCard: View {
+    var game: Game
+    var summary: WinSummary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            WinSummaryContent(game: game, summary: summary)
+            HStack(spacing: 8) {
+                Image(systemName: "square.grid.3x3.fill")
+                    .foregroundStyle(Color.accentColor)
+                Text(verbatim: "Sudoku")
+                    .font(.syne(.bold, size: 17, relativeTo: .body))
+                Spacer()
+                Text(verbatim: "sudoku.egenesio.com")
+                    .font(.footnote)
+                    .foregroundStyle(Color.textSecondary)
+            }
+            .padding(.top, 22)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 8)
+        .padding(.bottom, 24)
+        .frame(width: 390)
+        .background(.appBackground)
+    }
+}
+
+/// Mockup ios-10-game-over. With a rewarded video loaded and the game's one way back unused, it
+/// also offers to watch a video and carry on (`onWatchVideo`, nil hides it).
 struct GameOverScreen: View {
     var game: Game
     /// The streak that this loss ends.
@@ -140,6 +206,11 @@ struct GameOverScreen: View {
     var onTryAgain: () -> Void
     var onHome: () -> Void
     var onNewGame: () -> Void
+    var onWatchVideo: (() -> Void)? = nil
+    /// The video is on screen.
+    var watching = false
+    /// The last video couldn't be shown.
+    var videoFailed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -180,16 +251,26 @@ struct GameOverScreen: View {
                 }
             }
 
-            Text("Try again restarts this puzzle with no mistakes. It counts as a loss in your stats either way.")
-                .font(.footnote)
-                .foregroundStyle(Color.textSecondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 14)
+            VStack(spacing: 6) {
+                Text("Try again restarts this puzzle with no mistakes. It counts as a loss in your stats either way.")
+                if videoFailed {
+                    Text("No video right now. Try again in a moment.")
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(Color.textSecondary)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 14)
 
             Spacer()
             VStack(spacing: 10) {
                 BigButton(title: "Try again", prominent: true, action: onTryAgain)
+                if let onWatchVideo {
+                    BigButton(title: "Watch a video to continue", action: onWatchVideo)
+                        .disabled(watching)
+                        .opacity(watching ? 0.5 : 1)
+                }
                 HStack(spacing: 10) {
                     BigButton(title: "Home", action: onHome)
                     BigButton(title: game.mode == .daily ? "Back to Daily" : "New \(game.level.title) game", action: onNewGame)

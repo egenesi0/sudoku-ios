@@ -12,12 +12,20 @@ import SudokuGame
 final class AppModel {
     let defaults: UserDefaults
 
-    var settings: GameSettings { didSet { save("settings", settings); applyFeedback() } }
+    var settings: GameSettings {
+        didSet {
+            save("settings", settings)
+            applyFeedback()
+            noteSettingsInGame()
+        }
+    }
     var records: Records
     /// The game in progress (classic or daily), as in the web game's single `sudoku:game` slot.
     private(set) var game: Game?
     /// Levels unlocked by the last win, still to be announced (RootView shows them one by one).
     var unlocked: [Level] = []
+    /// The play screen's session, which keeps its own copy of the game while it's open.
+    @ObservationIgnored weak var playing: PlaySession?
 
     /// iCloud key-value store while sync is on (CloudSync.swift).
     @ObservationIgnored var cloud: NSUbiquitousKeyValueStore?
@@ -36,6 +44,9 @@ final class AppModel {
                           resetAt: defaults.double(forKey: Self.resetKey),
                           trophies: Self.load(defaults, "trophies") ?? [:])
         game = Self.load(defaults, "game")
+        // a game saved while Show mistakes or Mistake limit was off is relaxed (game.js does the
+        // same); it's saved with the next move, so its iCloud stamp stays as it was
+        if var g = game, g.note(settings) { game = g }
         // levels earned before this version (or on Android, through a progress file) open quietly
         if !Unlocks.grant(&records, today: DateKey.today).isEmpty { save("trophies", records.trophies) }
         stampExisting()
@@ -70,7 +81,8 @@ final class AppModel {
     /// Starts a classic game. A game in progress counts as quit (its streak ends).
     func startClassic(_ level: Level, seed: UInt32? = nil) {
         finishCurrent()
-        let g = seed.map { Game.new(level, seed: $0) } ?? Game.new(level)
+        let relaxed = settings.isRelaxed
+        let g = seed.map { Game.new(level, seed: $0, relaxed: relaxed) } ?? Game.new(level, relaxed: relaxed)
         records.started(level)
         saveRecords()
         update(g)
@@ -80,7 +92,7 @@ final class AppModel {
     func startDaily(_ date: String? = nil) {
         let key = date ?? today
         if let g = game, g.mode == .daily, g.date == key, !g.isOver { return }
-        guard let g = Game.daily(key) else { return }
+        guard let g = Game.daily(key, relaxed: settings.isRelaxed) else { return }
         finishCurrent()
         records.started(g.level)
         saveRecords()
@@ -99,6 +111,15 @@ final class AppModel {
         if g.lost { records.ended(g, .lost, today: today) }
         else if g.isInProgress { records.ended(g, .quit, today: today) }
         saveRecords()
+    }
+
+    /// Show mistakes or Mistake limit was just turned off: the game in progress becomes relaxed.
+    private func noteSettingsInGame() {
+        if let session = playing, session.owns(game) {
+            session.noteSettings()
+        } else if var g = game, !g.isOver, g.note(settings) {
+            update(g)
+        }
     }
 
     func update(_ g: Game?) {
@@ -143,7 +164,7 @@ final class AppModel {
             HistoryEntry(d: DateKey.string(for: Calendar.current.date(byAdding: .day, value: k - 10, to: .now)!),
                          lv: level, t: t == 0 ? 400 : t, s: 1200, m: t == 0 ? 3 : 0, r: t == 0 ? .lost : .won, daily: nil)
         }
-        let cal = Calendar.current
+        let cal = Calendar.gregorian
         let day = cal.component(.day, from: .now)
         for k in 1..<day where k % 4 != 0 {
             let d = cal.date(byAdding: .day, value: -k, to: .now)!
@@ -207,7 +228,10 @@ final class AppModel {
         guard let values = Backup.values(in: file) else { return false }
         func value<T: Decodable>(_ name: String) -> T? { values["sudoku:" + name].flatMap(Self.decode) }
         if let s: GameSettings = value("settings") { settings = s }
-        if let g: Game = value("game"), !g.isOver, resumable == nil { update(g) }
+        if var g: Game = value("game"), !g.isOver, resumable == nil {
+            g.note(settings)
+            update(g)
+        }
         // the file counts as played after any reset here, so its games aren't dropped
         let theirs = Records(stats: value("stats") ?? [:], history: value("history") ?? [],
                              daily: value("daily") ?? [:], resetAt: records.resetAt, trophies: value("trophies") ?? [:])

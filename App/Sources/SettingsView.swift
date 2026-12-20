@@ -2,8 +2,9 @@ import SwiftUI
 import SudokuGame
 import UniformTypeIdentifiers
 
-/// Settings (mockups ios-7 and ios-14): the daily reminder, the game rules and feel, and the
-/// progress file (Your data) as in the web and Android game.
+/// Settings (mockups ios-7 and ios-14): the daily reminder, the game rules and feel, the
+/// progress file (Your data) as in the web and Android game, and "Ad privacy choices" where
+/// Google's consent rules ask for it (the privacy policy points to it).
 /// How to play, the tip jar, rating, the web game and the iCloud switch are on the Me list.
 /// Every row has a line icon in an accent square; switches are accent-tinted.
 struct SettingsView: View {
@@ -129,6 +130,19 @@ struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
                     .padding(.horizontal, 6)
+
+                if AdsManager.shared.privacyOptionsRequired {
+                    section("Privacy") {
+                        Button {
+                            Task { await AdsManager.shared.presentPrivacyOptions() }
+                        } label: {
+                            rowContent("hand.raised", "Ad privacy choices", "Review or change your consent for ads") {
+                                chevron
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)

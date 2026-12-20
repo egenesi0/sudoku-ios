@@ -87,6 +87,20 @@ import SudokuEngine
         #expect(g.values[i] == 0 && g.mistakes == 1)
     }
 
+    @Test func undoTakesBackThePointsOfACorrectNumber() {
+        var g = Game.new(.easy, seed: 4)
+        let i = firstEmpty(g)
+        _ = g.place(i, g.solution[i], settings: settings)
+        #expect(g.score > 0 && g.scored[i] == 1)
+        g.undo()
+        #expect(g.values[i] == 0 && g.score == 0 && g.scored[i] == 0)
+        // placing it again earns the points again
+        guard case .placed(let gained, _, _) = g.place(i, g.solution[i], settings: settings) else {
+            Issue.record("not placed"); return
+        }
+        #expect(gained > 0 && g.score == gained)
+    }
+
     @Test func solvingWinsWithBonuses() {
         var g = Game.new(.easy, seed: 5)
         g.time = 240 // half of par
@@ -135,8 +149,22 @@ import SudokuEngine
         let obj = try JSONSerialization.jsonObject(with: data) as! [String: Any]
         #expect(obj["level"] as? String == "hard")
         #expect(obj["mode"] as? String == "classic")
-        #expect((obj["history"] as? [[[String: Int]]])?.first?.first?["i"] == i)
+        // a move that scored is saved as the web game's {c, pts, sc}
+        let move = (obj["history"] as? [[String: Any]])?.first
+        #expect((move?["c"] as? [[String: Int]])?.first?["i"] == i)
+        #expect(move?["sc"] as? [Int] == [i])
+        #expect((move?["pts"] as? Int ?? 0) > 0)
         #expect(try JSONDecoder().decode(Game.self, from: data) == g)
+    }
+
+    @Test func historyReadsPlainListsAndScoredMoves() throws {
+        let json = #"[[{"i":3,"v":0,"n":4}],{"c":[{"i":5,"v":0,"n":0}],"pts":30,"sc":[5]}]"#
+        let moves = try JSONDecoder().decode([Move].self, from: Data(json.utf8))
+        #expect(moves == [Move([CellSnapshot(i: 3, v: 0, n: 4)]), Move([CellSnapshot(i: 5, v: 0, n: 0)], pts: 30, sc: [5])])
+        let again = try JSONDecoder().decode([Move].self, from: try JSONEncoder().encode(moves))
+        #expect(again == moves)
+        let plain = try JSONSerialization.jsonObject(with: JSONEncoder().encode(moves[0]))
+        #expect(plain is [Any])
     }
 
     @Test func settingsFillMissingKeys() throws {
