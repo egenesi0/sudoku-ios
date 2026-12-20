@@ -204,7 +204,7 @@ struct DailyCard: View {
         }
         .padding(.top, 20).padding(.horizontal, 14).padding(.bottom, solved == nil ? 14 : 20)
         .frame(maxWidth: 216)
-        .background(Color.card, in: .rect(cornerRadius: 20))
+        .cardBackground(cornerRadius: 20)
         .shadow(color: .black.opacity(0.18), radius: 18, y: 10)
         .contentShape(.rect(cornerRadius: 20))
         .onTapGesture { router.tab = .daily }

@@ -95,7 +95,7 @@ struct SettingsView: View {
                     }
                     if appearance != "light" {
                         divider
-                        toggleRow("circle.lefthalf.filled", "Pure black", "Black background in dark mode, for OLED screens", isOn: $pureBlack)
+                        toggleRow("circle.lefthalf.filled", "Pure black", "Everything black in dark mode, for OLED screens", isOn: $pureBlack)
                     }
                     divider
                     Button { openSettings() } label: {
@@ -164,6 +164,7 @@ struct SettingsView: View {
             }
             .presentationDetents([.height(360)])
             .presentationCornerRadius(32)
+            .sheetBackground()
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
             guard case .success(let url) = result else { return }
@@ -200,7 +201,7 @@ struct SettingsView: View {
                 .padding(.horizontal, 6)
                 .padding(.top, 14)
             VStack(spacing: 0) { content() }
-                .background(Color.card, in: .rect(cornerRadius: 24))
+                .cardBackground(cornerRadius: 24)
         }
     }
 

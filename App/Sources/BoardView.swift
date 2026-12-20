@@ -37,7 +37,7 @@ struct BoardView: View {
                 }
             }
             .frame(width: side, height: side)
-            .background(Color.card)
+            .background(ThemeColor.card)
             .clipShape(.rect(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.line, lineWidth: 1.5))
             .blur(radius: session.game.paused ? 14 : 0)
