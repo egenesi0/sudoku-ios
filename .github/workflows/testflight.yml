@@ -147,6 +147,20 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
+      # Xcode's distribution logs say why an export failed (signing, profiles, the API key)
+      - name: Keep the distribution logs
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/distlogs"
+          cp -R "${TMPDIR:-/tmp}"/*.xcdistributionlogs "$RUNNER_TEMP/distlogs/" 2>/dev/null || true
+          find /var/folders -name '*.xcdistributionlogs' -maxdepth 6 -exec cp -R {} "$RUNNER_TEMP/distlogs/" \; 2>/dev/null || true
+          grep -rhiE "error|fail|denied|forbidden|agreement|unauthor" "$RUNNER_TEMP/distlogs" | sort -u | head -80 || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: distribution-logs
+          path: ${{ runner.temp }}/distlogs
+
       # The upload leaves no .ipa behind; the App Store profile the export made shows whether
       # the App ID has iCloud and Game Center.
       - name: Check the App Store profile has iCloud and Game Center
