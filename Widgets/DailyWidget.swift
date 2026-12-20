@@ -62,10 +62,10 @@ struct DailyWidgetView: View {
                 }
             }
         } else if let g = entry.dailyInProgress {
-            HStack(spacing: 12) {
-                ProgressRing(value: g.progress)
+            HStack(spacing: 10) {
+                ProgressRing(value: g.progress, size: 54)
                 VStack(alignment: .leading, spacing: 2) {
-                    WidgetTitle(text: g.level.title, size: 18).lineLimit(1)
+                    WidgetTitle(text: g.level.title, size: 16).lineLimit(1).minimumScaleFactor(0.6)
                     Text(clock(g.time)).font(.system(size: 12.5)).foregroundStyle(Color.textSecondary).monospacedDigit()
                 }
             }
