@@ -38,6 +38,47 @@ public struct CellSnapshot: Codable, Equatable, Sendable {
     public var n: Int
 }
 
+/// One undoable move: the cells it changed, as they were before. A move that scored also keeps
+/// its points and the cells it marked scored, so undo takes exactly those back. Encodes like the
+/// web game's history entries: a plain list [{i,v,n}] for a move that scored nothing, and
+/// {c: list, pts, sc: [cells]} for one that scored (older saves only have plain lists).
+public struct Move: Codable, Equatable, Sendable {
+    public var c: [CellSnapshot]
+    public var pts: Int
+    public var sc: [Int]
+
+    public init(_ c: [CellSnapshot], pts: Int = 0, sc: [Int] = []) {
+        self.c = c
+        self.pts = pts
+        self.sc = sc
+    }
+
+    private enum CodingKeys: String, CodingKey { case c, pts, sc }
+
+    public init(from decoder: Decoder) throws {
+        if let list = try? decoder.singleValueContainer().decode([CellSnapshot].self) {
+            self.init(list)
+            return
+        }
+        let k = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(try k.decode([CellSnapshot].self, forKey: .c),
+                  pts: try k.decodeIfPresent(Int.self, forKey: .pts) ?? 0,
+                  sc: try k.decodeIfPresent([Int].self, forKey: .sc) ?? [])
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        if pts == 0 && sc.isEmpty {
+            var one = encoder.singleValueContainer()
+            try one.encode(c)
+        } else {
+            var k = encoder.container(keyedBy: CodingKeys.self)
+            try k.encode(c, forKey: .c)
+            try k.encode(pts, forKey: .pts)
+            try k.encode(sc, forKey: .sc)
+        }
+    }
+}
+
 /// What a placement did, so the UI can animate, play a sound and give haptics.
 public enum PlaceOutcome: Equatable, Sendable {
     /// Nothing changed: a given, the same number again, or the game is over or paused.
@@ -68,7 +109,7 @@ public struct Game: Codable, Equatable, Sendable {
     public var notes: [Int]
     /// 1 where the cell has already scored (or was hinted), so it never scores twice.
     public var scored: [Int]
-    public var history: [[CellSnapshot]]
+    public var history: [Move]
     public var mistakes: Int
     public var hints: Int
     /// Hints earned with a rewarded video in this game. Not in older saves (0).
@@ -123,7 +164,7 @@ public struct Game: Codable, Equatable, Sendable {
         values = try c.decode([Int].self, forKey: .values)
         notes = try c.decode([Int].self, forKey: .notes)
         scored = try c.decode([Int].self, forKey: .scored)
-        history = try c.decode([[CellSnapshot]].self, forKey: .history)
+        history = try c.decode([Move].self, forKey: .history)
         mistakes = try c.decode(Int.self, forKey: .mistakes)
         hints = try c.decode(Int.self, forKey: .hints)
         adHints = try c.decodeIfPresent(Int.self, forKey: .adHints) ?? 0
@@ -196,7 +237,7 @@ public struct Game: Codable, Equatable, Sendable {
 
     private mutating func push(_ changes: [CellSnapshot]) {
         guard !changes.isEmpty else { return }
-        history.append(changes)
+        history.append(Move(changes))
         if history.count > GameRules.historyLimit { history.removeFirst() }
     }
 
@@ -242,13 +283,19 @@ public struct Game: Codable, Equatable, Sendable {
 
         let base = level.config.base
         var gained = 0
-        if correct && scored[i] == 0 {
+        let newlyScored = correct && scored[i] == 0
+        if newlyScored {
             scored[i] = 1
             if !fromHint { gained += base }
         }
         let done = correct ? completedUnits(i) : []
         if !done.isEmpty && !fromHint { gained += done.count * base * 2 }
         score += gained
+        // remember what this move earned, so undoing it takes exactly that back
+        if (newlyScored || gained > 0), !history.isEmpty {
+            history[history.count - 1].pts = gained
+            history[history.count - 1].sc = newlyScored ? [i] : []
+        }
         return .placed(gained: gained, units: done, solved: isSolved)
     }
 
@@ -265,14 +312,17 @@ public struct Game: Codable, Equatable, Sendable {
     }
 
     /// Takes back the last move. Returns the cell it was about, or nil when there's nothing to undo.
-    /// Like the web game, undo gives back neither points nor mistakes.
+    /// A move that scored gives its points back, and its cell can score again when refilled.
+    /// Mistakes stay, as in the web game.
     @discardableResult
     public mutating func undo() -> Int? {
-        guard isActive, let changes = history.popLast(), let first = changes.first else { return nil }
-        for s in changes {
+        guard isActive, let move = history.popLast(), let first = move.c.first else { return nil }
+        for s in move.c {
             values[s.i] = s.v
             notes[s.i] = s.n
         }
+        for j in move.sc { scored[j] = 0 }
+        score = max(0, score - move.pts)
         return first.i
     }
 
