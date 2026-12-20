@@ -123,7 +123,7 @@ struct WinScreen: View {
             }
         }
         .padding(20)
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
     }
 
     private var shareText: String {
@@ -197,6 +197,6 @@ struct GameOverScreen: View {
             }
         }
         .padding(20)
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
     }
 }

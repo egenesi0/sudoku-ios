@@ -28,7 +28,7 @@ struct DailyView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .toolbar(.hidden, for: .navigationBar)
         .confirmationDialog("Play this daily?", isPresented: $confirm, titleVisibility: .visible) {
             Button("Play daily", role: .destructive) { router.playDaily(selected) }

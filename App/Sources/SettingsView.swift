@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(Reminders.enabledKey) private var reminderOn = false
     @AppStorage(Reminders.minutesKey) private var reminderMinutes = Reminders.defaultMinutes
     @AppStorage("appearance") private var appearance = "system"
+    @AppStorage("pureBlack") private var pureBlack = false
     @State private var notificationsAllowed: Bool?
     @State private var askReminder = false
     @State private var importing = false
@@ -91,6 +92,10 @@ struct SettingsView: View {
                             .foregroundStyle(Color.textSecondary)
                         }
                     }
+                    if appearance != "light" {
+                        divider
+                        toggleRow("circle.lefthalf.filled", "Pure black", "Black background in dark mode, for OLED screens", isOn: $pureBlack)
+                    }
                     divider
                     Button { openSettings() } label: {
                         rowContent("globe", "Language", "Opens Sudoku in the Settings app") {
@@ -128,7 +133,7 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .navigationBarTitleDisplayMode(.inline)
         .tint(.accentColor)
         .sheet(isPresented: $askReminder) {

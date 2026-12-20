@@ -43,7 +43,7 @@ struct PlayScreen: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 4)
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .navigationTitle(game.mode == .daily ? String(localized: "Daily · \(game.level.title)") : game.level.title)
         .navigationSubtitle("\(formatNumber(game.score)) pts")
         .navigationBarTitleDisplayMode(.inline)

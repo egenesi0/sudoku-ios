@@ -41,7 +41,7 @@ struct OnboardingView: View {
             .simultaneousGesture(swipe)
             footer
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(.appBackground)
         .sensoryFeedback(.selection, trigger: page)
         .onAppear {
             // a moment later, so the empty board is on screen before it fills in
