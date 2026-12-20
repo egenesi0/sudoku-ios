@@ -11,6 +11,7 @@ struct DailyWidget: Widget {
         StaticConfiguration(kind: "daily", provider: SnapshotProvider()) { entry in
             DailyWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetCard(pureBlack: entry.pureBlack) }
+                .environment(\.pureBlack, entry.pureBlack)
                 .widgetURL(Links.daily)
         }
         .configurationDisplayName("Daily challenge")

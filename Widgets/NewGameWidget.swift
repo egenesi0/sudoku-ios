@@ -47,6 +47,7 @@ struct NewGameWidget: Widget {
         AppIntentConfiguration(kind: "newGame", intent: NewGameIntent.self, provider: NewGameProvider()) { entry in
             NewGameView(entry: entry)
                 .containerBackground(for: .widget) { WidgetCard(pureBlack: entry.base.pureBlack) }
+                .environment(\.pureBlack, entry.base.pureBlack)
         }
         .configurationDisplayName("New game")
         .description("Start a game at any level, or a random one.")
@@ -152,7 +153,7 @@ struct NewGameView: View {
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(open ? Color.primary : Color.textSecondary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.card2, in: .rect(cornerRadius: 12))
+            .background(ThemeColor.card2, in: .rect(cornerRadius: 12))
             .opacity(open ? 1 : 0.75)
         }
     }

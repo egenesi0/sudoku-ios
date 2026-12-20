@@ -77,7 +77,7 @@ struct WidgetCard: View {
     let pureBlack: Bool
     @Environment(\.colorScheme) private var scheme
     var body: some View {
-        scheme == .dark && pureBlack ? Color.black : Color.card
+        scheme == .dark && pureBlack ? Color.black : Color.cardStandard
     }
 }
 
@@ -145,7 +145,7 @@ struct ProgressRing: View {
     var size: CGFloat = 60
     var body: some View {
         ZStack {
-            Circle().stroke(Color.card2, lineWidth: 7)
+            Circle().stroke(ThemeColor.card2, lineWidth: 7)
             Circle().trim(from: 0, to: max(0.02, value))
                 .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                 .rotationEffect(.degrees(-90))
